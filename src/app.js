@@ -1,5 +1,6 @@
 import { lang, t, translate } from './i18n.js';
 import { google } from './google.js';
+import { Guide } from './guide.js';
 import { Link } from './link.js';
 import { Memory } from './memory.js';
 import { splitter } from './split.js';
@@ -41,7 +42,7 @@ async function start() {
   $('start').disabled = true;
   $('start').querySelector('span').textContent = t.starting;
   document.body.dataset.state = 'connecting';
-  const r = { tries: 0 };
+  const r = { tries: 0, spoke: Date.now() };
   r.ctx = new AudioContext();         // 必须在点击的当下创建，否则 iPhone 不让出声
   r.ctx.resume();
   $('voice').play().catch(() => {});
@@ -50,6 +51,7 @@ async function start() {
     run = r;
     $('video').srcObject = new MediaStream(r.media.getVideoTracks());
     r.media.getVideoTracks()[0].addEventListener('ended', () => run === r && hint(t.lostVideo));
+    r.guide = new Guide({ api, store, zh: lang === 'zh', lines: () => memory.recent(), frame: () => run === r && snap(), onGame: (g) => run === r && showGame(g) });
     showGame('');
     showPlan([]);
     $('chat').replaceChildren();
@@ -59,6 +61,7 @@ async function start() {
     r.clock = setInterval(() => showLeft(r), 1000);
     r.bill = setInterval(() => bill(r), 5000);
     keepAwake();
+    learn(r);
   } catch (e) {
     console.error(e);
     stop(why(e));
@@ -72,14 +75,15 @@ async function start() {
 async function connect(r, resume) {
   const link = new Link(api, {
     onSay: (who, text, fresh) => run === r && say(r, who, text, fresh),
-    onPanel: (p) => { if (run === r) { showGame(p.game); showPlan(p.steps); } },
+    onPanel: (p) => { if (run === r) { showGame(r.guide.game || p.game); showPlan(p.steps); } },
+    onCall: (name, args) => r.guide.call(name, args),
     onError: (m) => console.warn('live', m),
     onVoice: () => run === r && r.link === link && meter(r, $('voice').srcObject),
     onEnd: () => run === r && r.link === link && ended(r),
   });
   r.link?.close();
   r.link = link;
-  await link.open({ media: r.media, audio: $('voice'), zh: lang === 'zh', history: memory.recent(), resume });
+  await link.open({ media: r.media, audio: $('voice'), zh: lang === 'zh', history: memory.recent(), resume, notes: r.guide.opening });
   if (run !== r) { link.close(); throw new Error('cancelled'); }
   hint('');
   r.deadline = Date.now() + api.secondsLeft() * 1000;
@@ -89,6 +93,30 @@ async function connect(r, resume) {
   state('live');
   showMic();
   showLeft(r);
+}
+
+/** 开局就自己认游戏、备资料，之后隔一阵看看有没有换游戏。资料没被取走时，趁没人说话重接一次，让她带着资料回来 */
+async function learn(r) {
+  await new Promise((done) => setTimeout(done, 2500));
+  while (run === r) {
+    if (!r.guide.game) await r.guide.study().catch((e) => console.warn('guide', e.message, e.detail ?? ''));
+    if (r.guide.undelivered) r.waiting = (r.waiting ?? 0) + 1; else r.waiting = 0;
+    if (r.waiting > 2 && document.body.dataset.state === 'live' && Date.now() - r.spoke > 4000) {
+      r.waiting = 0;
+      await connect(r, true).catch(() => run === r && r.link.over && ended(r));
+    }
+    await new Promise((done) => setTimeout(done, 5000));
+  }
+}
+
+/** 当前画面的一张清晰截图 */
+function snap() {
+  const v = $('video');
+  if (!v.videoWidth) return null;
+  const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+  c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
 }
 
 /** 边聊边记账，预算用完就挂断 */
@@ -142,6 +170,7 @@ function stop(message = '') {
 new ResizeObserver(() => { $('scroll').scrollTop = $('scroll').scrollHeight; }).observe($('scroll'));
 
 function say(r, who, text, fresh) {
+  r.spoke = Date.now();
   memory.add(who, text, fresh);
   const box = $('scroll');
   const follow = box.scrollHeight - box.scrollTop - box.clientHeight < 80;   // 往上翻看时不要抢滚动

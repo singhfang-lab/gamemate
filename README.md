@@ -7,3 +7,8 @@
 - 预算 5 美元，按每分钟 $0.105 加后台思考估算，不含超出免费额度的搜索。以 Google 账单为准。
 
 人设在 `src/prompt.js`。改完运行 `npm install && npm run build && npm test`，把 `app.js` 一起提交。
+
+## 攻略
+- `guides/index.json` 登记预设的游戏，`guides/gta6/` 是 GTA6 攻略库（多个公开来源核对、自己的话重写，各文件末尾有来源和缺口）。`00-core.md` 是开局就交给她的精华版。
+- 她问具体问题时，页面把当前画面加整个攻略库交给 `gemini-helium`，不够再上网查。没预设的游戏第一次玩时联网整理，在手机里存 7 天。
+- 加新游戏：建 `guides/<id>/` 并在 `index.json` 登记，再运行 `npm run build`。

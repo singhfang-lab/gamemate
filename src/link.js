@@ -59,24 +59,26 @@ export class Link {
       case 'output.transcript.delta':
         if (ev.text && ev.transcription_type !== 'interim') this.#say(this.who.get(ev.transcript_id) ?? 'assistant', ev.text);
         return;
-      case 'function_call': return this.#panel(ev);
+      case 'function_call': this.#call(ev); return;
       case 'error': this.onError(ev.error?.message ?? 'error');
     }
   }
 
-  #panel({ call_id, name, arguments: args }) {
-    let ok = false;
+  async #call({ call_id, name, arguments: args }) {
+    const session = this.session;
+    let result = { ok: false };
     try {
-      const { game, steps } = typeof args === 'string' ? JSON.parse(args) : args;
+      const a = typeof args === 'string' ? JSON.parse(args) : args;
       if (name === 'update_panel') {
         this.onPanel({
-          game: String(game ?? '').slice(0, 60),
-          steps: (Array.isArray(steps) ? steps : []).slice(0, 3).map((s) => ({ text: String(s?.text ?? '').slice(0, 120), done: s?.done === true })).filter((s) => s.text),
+          game: String(a?.game ?? '').slice(0, 60),
+          steps: (Array.isArray(a?.steps) ? a.steps : []).slice(0, 3).map((s) => ({ text: String(s?.text ?? '').slice(0, 120), done: s?.done === true })).filter((s) => s.text),
         });
-        ok = true;
       }
-    } catch { /* 参数不对就告诉它没成功 */ }
-    this.session.send({ event_type: 'function_result', call_id, name, is_error: !ok, result: { ok } }).catch((e) => this.onError(e.message));
+      result = await this.onCall(name, a);
+    } catch (e) { this.onError(e.message); }
+    if (this.over || session !== this.session) return;
+    session.send({ event_type: 'function_result', call_id, name, is_error: !result.ok, result }).catch((e) => this.onError(e.message));
   }
 
   #say(who, text) {
