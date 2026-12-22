@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Guide } from './guide.js';
-const files = { 'index.json': JSON.stringify([{ id: 'gta6', names: ['Grand Theft Auto VI', 'GTA 6'], tell: 'T' }]), 'gta6.md': 'LIB', 'gta6-core.md': 'CORE' };
+const files = { 'index.json': JSON.stringify([{ id: 'gta6', names: ['Grand Theft Auto VI', 'GTA 6'], tell: 'T' }]), 'gta6.md': '# G\n### Lab Fees — Ch.1\ncode LIB\n### Moses — Ch.2\nOTHER', 'gta6-core.md': 'CORE' };
 function setup(replies, m = new Map()) {
   const asks = [], games = [];
   const store = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
@@ -13,7 +13,7 @@ test('preset game: corrects a wrong guess, hands over notes once, uses the libra
   const { g, asks, games } = setup(['Grand Theft Auto VI', 'In Lab Fees', new Error('quota'), '先右转']);
   const r = await g.call('update_panel', { game: 'GTA V', steps: [] });
   assert.equal(r.game, 'Grand Theft Auto VI'); assert.match(r.notes, /^CORE/); assert.deepEqual(games, ['Grand Theft Auto VI']); assert.equal(asks[0].input.filter((x) => x.type === 'image').length, 3);
-  const a = await g.call('look_up', { question: 'q' }); assert.equal(a.answer, '先右转'); assert.ok(!/CORE/.test(a.notes ?? '')); assert.match(g.opening, /CORE[^]*In Lab Fees/); assert.match(asks[3].system_instruction, /LIB/); assert.equal(asks[3].input[0].data, 'JPG'); assert.equal(asks[3].tools, undefined);
+  const a = await g.call('look_up', { question: 'Lab Fees code' }); assert.equal(a.answer, '先右转'); assert.ok(!/CORE/.test(a.notes ?? '')); assert.match(g.opening, /CORE[^]*In Lab Fees/); assert.match(asks[3].system_instruction, /CORE[^]*code LIB/); assert.ok(!asks[3].system_instruction.includes('OTHER')); assert.match(asks[1].system_instruction, /Moses — Ch\.2/); assert.equal(asks[3].input[0].data, 'JPG'); assert.equal(asks[3].tools, undefined);
   await g.call('update_panel', { game: 'GTA V', steps: [] }); assert.equal(asks.length, 4);
 });
 test('other games are researched and remembered for next time', async () => {

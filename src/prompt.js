@@ -21,7 +21,7 @@ ${BACKCHANNEL}`;
 const LOOK_UP = {
   type: 'function', name: 'look_up',
   description: 'Game expert with the guide library, web search and a sharp photo of the screen. Use for any specific question about the game.',
-  parameters: { type: 'object', required: ['question'], properties: { question: { type: 'string', description: 'What they need, with the mission, place or item if known' } } },
+  parameters: { type: 'object', required: ['question'], properties: { question: { type: 'string', description: 'In English: what they need, with the exact mission, place or item names if known' } } },
 };
 
 const PANEL = {
