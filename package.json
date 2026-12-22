@@ -1,0 +1,6 @@
+{
+  "name": "gamemate", "version": "0.2.0", "private": true, "type": "module",
+  "scripts": { "build": "esbuild src/app.js --bundle --minify --format=esm --target=safari16 --outfile=app.js", "test": "node --test" },
+  "dependencies": { "@google/genai": "^3.12.0" },
+  "devDependencies": { "esbuild": "*" }
+}

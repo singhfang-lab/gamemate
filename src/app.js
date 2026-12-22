@@ -1,0 +1,225 @@
+import { lang, t, translate } from './i18n.js';
+import { google } from './google.js';
+import { Link } from './link.js';
+import { Memory } from './memory.js';
+import { splitter } from './split.js';
+
+const $ = (id) => document.getElementById(id);
+const RETRIES = 3;
+const BARS = 24;
+const store = localStorage;
+const memory = new Memory(store);
+const api = google({ store });
+let run = null;
+
+translate();
+splitter($('split'), $('panes'), store);
+const bars = Array.from({ length: BARS }, () => document.createElement('i'));
+document.querySelector('.voice').append(...bars);
+
+const FINAL = ['key', 'budget', 'quota', 'region', 'google'];   // 重试也没用
+const why = (e) => (FINAL.includes(e.message) || e.message === 'rtc' ? [t[e.message], e.detail?.slice(0, 160)].filter(Boolean).join('\n')
+  : e.name === 'NotAllowedError' ? t.denied : e.name === 'NotFoundError' ? t.nodevice : t.offline);
+const state = (s) => { document.body.dataset.state = s; $('status').textContent = s === 'connecting' ? t.reconnecting : t.playing; };
+const notice = (m) => { $('notice').hidden = !m; $('notice').textContent = m || ''; };
+const hint = (m) => { $('hint').hidden = !m; $('hint').textContent = m || ''; };
+const span = (s) => (s < 60 ? t.sec(Math.max(0, s)) : t.min(Math.floor(s / 60)));
+const greet = () => { $('hello').textContent = memory.empty ? t.hello : t.back; };
+
+/** 一次性申请摄像头和麦克风，iPhone 上分两次会互相打断。画面直接发给 Google */
+async function openMedia() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 10, max: 15 } },
+  });
+  stream.getVideoTracks()[0].contentHint = 'detail';   // 宁可掉帧也要文字清楚
+  return stream;
+}
+
+async function start() {
+  notice('');
+  $('start').disabled = true;
+  $('start').querySelector('span').textContent = t.starting;
+  document.body.dataset.state = 'connecting';
+  const r = { tries: 0 };
+  r.ctx = new AudioContext();         // 必须在点击的当下创建，否则 iPhone 不让出声
+  r.ctx.resume();
+  $('voice').play().catch(() => {});
+  try {
+    r.media = await openMedia();
+    run = r;
+    $('video').srcObject = new MediaStream(r.media.getVideoTracks());
+    r.media.getVideoTracks()[0].addEventListener('ended', () => run === r && hint(t.lostVideo));
+    showGame('');
+    showPlan([]);
+    $('chat').replaceChildren();
+    await connect(r, false);
+    $('home').hidden = true;
+    $('live').hidden = false;
+    r.clock = setInterval(() => showLeft(r), 1000);
+    r.bill = setInterval(() => bill(r), 5000);
+    keepAwake();
+  } catch (e) {
+    console.error(e);
+    stop(why(e));
+    if (e.message === 'key' || e.message === 'quota') askCode();
+  } finally {
+    $('start').disabled = false;
+    $('start').querySelector('span').textContent = t.start;
+  }
+}
+
+async function connect(r, resume) {
+  const link = new Link(api, {
+    onSay: (who, text, fresh) => run === r && say(r, who, text, fresh),
+    onPanel: (p) => { if (run === r) { showGame(p.game); showPlan(p.steps); } },
+    onError: (m) => console.warn('live', m),
+    onVoice: () => run === r && r.link === link && meter(r, $('voice').srcObject),
+    onEnd: () => run === r && r.link === link && ended(r),
+  });
+  r.link?.close();
+  r.link = link;
+  await link.open({ media: r.media, audio: $('voice'), zh: lang === 'zh', history: memory.recent(), resume });
+  if (run !== r) { link.close(); throw new Error('cancelled'); }
+  hint('');
+  r.deadline = Date.now() + api.secondsLeft() * 1000;
+  r.since = Date.now();
+  r.bubble = {};
+  meter(r, $('voice').srcObject);
+  state('live');
+  showMic();
+  showLeft(r);
+}
+
+/** 边聊边记账，预算用完就挂断 */
+function bill(r) {
+  if (run !== r) return;
+  const s = r.link.tick();
+  r.deadline = Date.now() + s * 1000;
+  if (s <= 0) stop(t.budget);
+}
+
+async function ended(r) {
+  memory.save();
+  if (Date.now() - r.since > 30_000) r.tries = 0;
+  state('connecting');
+  while (run === r && r.tries++ < RETRIES) {
+    await new Promise((done) => setTimeout(done, 1000 * r.tries));
+    if (run !== r) return;
+    try { return await connect(r, true); } catch (e) {
+      if (FINAL.includes(e.message)) return run === r && stop(why(e));
+    }
+  }
+  if (run === r) stop(t.dropped);
+}
+
+function stop(message = '') {
+  const r = run;
+  run = null;
+  if (r) {
+    r.link?.close();
+    clearInterval(r.clock);
+    clearInterval(r.bill);
+    cancelAnimationFrame(r.raf);
+    r.media?.getTracks().forEach((x) => x.stop());
+    r.ctx.close();
+    r.wake?.release();
+  }
+  memory.save();
+  document.documentElement.style.setProperty('--level', 0);
+  $('video').srcObject = $('voice').srcObject = null;
+  $('voice').muted = false;
+  $('sound').setAttribute('aria-pressed', 'true');
+  $('mic').setAttribute('aria-pressed', 'true');
+  $('live').hidden = true;
+  $('home').hidden = false;
+  document.body.dataset.state = 'idle';
+  greet();
+  notice(message);
+}
+
+// 拖动比例或转屏后，仍然停在最新一句
+new ResizeObserver(() => { $('scroll').scrollTop = $('scroll').scrollHeight; }).observe($('scroll'));
+
+function say(r, who, text, fresh) {
+  memory.add(who, text, fresh);
+  const box = $('scroll');
+  const follow = box.scrollHeight - box.scrollTop - box.clientHeight < 80;   // 往上翻看时不要抢滚动
+  let li = r.bubble[who];
+  if (fresh || !li) {
+    li = r.bubble[who] = document.createElement('li');
+    li.className = who;
+    $('chat').append(li);
+    while ($('chat').children.length > 60) $('chat').firstChild.remove();
+  }
+  li.textContent = (li.textContent + text).trimStart();
+  if (follow) box.scrollTop = box.scrollHeight;
+}
+
+const showGame = (name) => { if (name || !run?.link) $('game').textContent = name ? `${t.detected}: ${name}` : t.looking; };
+
+function showPlan(steps) {
+  $('plan').hidden = !steps.length;
+  const now = Math.max(0, steps.findIndex((s) => !s.done));
+  $('plan').querySelector('ul').replaceChildren(...steps.map((s, i) => {
+    const li = document.createElement('li');
+    li.className = `${s.done ? 'done' : ''} ${i === now ? 'now' : ''}`;
+    li.textContent = s.text;
+    return li;
+  }));
+}
+
+const showLeft = (r) => { $('left').textContent = span(Math.round((r.deadline - Date.now()) / 1000)); };
+const showMic = () => { $('bar').textContent = $('mic').getAttribute('aria-pressed') === 'true' ? t.bar : t.barMuted; };
+
+/** 声波和头像光圈跟着她的声音动 */
+function meter(r, stream) {
+  cancelAnimationFrame(r.raf);
+  if (!stream) return;
+  const an = r.ctx.createAnalyser();
+  an.fftSize = 256;
+  r.ctx.createMediaStreamSource(stream).connect(an);
+  const wave = new Float32Array(an.fftSize), freq = new Uint8Array(an.frequencyBinCount);
+  const step = () => {
+    an.getFloatTimeDomainData(wave);
+    an.getByteFrequencyData(freq);
+    const level = $('voice').muted ? 0 : Math.min(1, Math.sqrt(wave.reduce((s, v) => s + v * v, 0) / wave.length) * 6);
+    document.documentElement.style.setProperty('--level', level.toFixed(2));
+    bars.forEach((b, i) => b.style.setProperty('--v', Math.max(0.1, level ? freq[i * 2] / 255 : 0).toFixed(2)));
+    r.raf = requestAnimationFrame(step);
+  };
+  step();
+}
+
+// 架着的手机不能自动熄屏；切回来时要重新申请
+async function keepAwake() {
+  try { if (run && document.visibilityState === 'visible') run.wake = await navigator.wakeLock?.request('screen'); }
+  catch { /* 省电模式会拒绝，不影响使用 */ }
+}
+
+function askCode() { $('code').value = $('code').placeholder = ''; $('codeBox').showModal(); }
+function begin() {
+  if (!navigator.mediaDevices) return notice(t.insecure);
+  if (store.getItem('consent') !== '1') return $('consent').showModal();
+  if (!api.hasKey()) return askCode();
+  start();
+}
+$('start').onclick = begin;
+$('agree').onclick = () => { store.setItem('consent', '1'); $('consent').close(); begin(); };
+$('codeGo').onclick = () => { const ok = api.saveKey($('code').value); $('code').value = ''; $('code').placeholder = ok ? '' : t.badKey; if (ok) { $('codeBox').close(); begin(); } };
+$('code').onkeydown = (e) => { if (e.key === 'Enter') $('codeGo').click(); };
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
+$('end').onclick = () => stop();
+const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); return on; };
+$('mic').onclick = () => { run.media.getAudioTracks()[0].enabled = flip($('mic')); showMic(); };
+$('sound').onclick = () => { $('voice').muted = !flip($('sound')); };
+$('settings').onclick = () => {
+  $('forget').disabled = memory.empty;
+  $('forget').textContent = t.forget;
+  $('today').textContent = span(api.secondsLeft());
+  $('sheet').showModal();
+};
+$('forget').onclick = () => { memory.clear(); $('forget').disabled = true; $('forget').textContent = t.forgot; greet(); };
+document.addEventListener('visibilitychange', keepAwake);
+addEventListener('pagehide', () => { memory.save(); run?.link?.close(); });
+greet();
