@@ -13,8 +13,9 @@ export class Link {
     this.who = new Map();
   }
 
-  async open({ media, audio, ...settings }) {
-    Object.assign(this, { media, audio });
+  /** stills：不接摄像头，改由 look() 一张张发图 */
+  async open({ media, audio, stills = false, ...settings }) {
+    Object.assign(this, { media, audio, stills });
     try {
       this.call = await this.api.start(settings);
       if (this.over) throw new Fail('cancelled');
@@ -25,7 +26,9 @@ export class Link {
 
   async #join() {
     const ai = new GoogleGenAI({ apiKey: this.call.token, apiVersion: 'v1beta' });
-    const transport = new InteractionWebRTCTransport({ mediaStream: this.media, audioElement: this.audio });
+    // Live 1 的画面由我们一张张发，才能控制看多勤；Duplex 直接接摄像头
+    const media = this.stills ? new MediaStream(this.media.getAudioTracks()) : this.media;
+    const transport = new InteractionWebRTCTransport({ mediaStream: media, audioElement: this.audio });
     let session;
     try { session = await ai.interactions.connect(this.call.id, { transport, api_version: 'v1beta' }, { timeout_ms: 20_000 }); } catch (e) { throw new Fail('rtc', e.message); }
     if (this.over) { session.complete?.().catch(() => {}); throw new Fail('cancelled'); }
@@ -52,6 +55,7 @@ export class Link {
   }
 
   #event(ev) {
+    if (ev.event_type === 'usage_update') return this.api.used(this.call.id, ev.usage ?? ev);
     if (ev.usage) this.usage = ev.usage;
     switch (ev.event_type) {
       case 'output.transcript.start': this.who.set(ev.transcript_id, ev.source === 'user' ? 'user' : 'assistant'); this.turn = true; return;
@@ -88,6 +92,19 @@ export class Link {
     this.last[who] = now;
     this.speaker = who;
     this.onSay(who, text, fresh);
+  }
+
+  /** 发一张当前画面 */
+  look(jpeg) {
+    if (this.over || !this.session || !jpeg) return;
+    this.api.looked(this.call.id);
+    this.session.send({ event_type: 'input.video.append', mime_type: 'image/jpeg', data: jpeg }).catch((e) => this.onError(e.message));
+  }
+
+  /** 通话中途递一段文字（只有 Live 1 支持）。silent 只是让她知道，不用回应 */
+  tell(text, silent) {
+    if (this.over || !this.session) return;
+    this.session.send({ event_type: 'input', content: [{ type: 'text', text }], mode: silent ? 'silent' : 'immediate' }).catch((e) => this.onError(e.message));
   }
 
   /** 记账，返回预算还够聊多少秒 */

@@ -28,6 +28,9 @@ export class Guide {
   }
   get undelivered() { return Boolean(this.notes) && this.queue.includes(this.notes); }
 
+  /** 取走还没交给搭子的资料 */
+  take() { return this.queue.length ? `${this.game ? `They are playing ${this.game}. ` : ''}What you know:\n${this.queue.splice(0).join('\n\n')}` : ''; }
+
   /** 认游戏并备好资料。hint 是搭子的猜测；同一个游戏不会重复查 */
   study(hint = '') {
     if (this.busy) return this.busy;

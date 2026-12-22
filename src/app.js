@@ -1,5 +1,6 @@
 import { lang, t, translate } from './i18n.js';
 import { google } from './google.js';
+import { Eyes } from './eyes.js';
 import { Guide } from './guide.js';
 import { Link } from './link.js';
 import { Memory } from './memory.js';
@@ -42,7 +43,8 @@ async function start() {
   $('start').disabled = true;
   $('start').querySelector('span').textContent = t.starting;
   document.body.dataset.state = 'connecting';
-  const r = { tries: 0, spoke: Date.now() };
+  const r = { tries: 0, spoke: Date.now(), cheap: api.model === 'live1' };
+  api.begin();
   r.ctx = new AudioContext();         // 必须在点击的当下创建，否则 iPhone 不让出声
   r.ctx.resume();
   $('voice').play().catch(() => {});
@@ -60,6 +62,7 @@ async function start() {
     $('live').hidden = false;
     r.clock = setInterval(() => showLeft(r), 1000);
     r.bill = setInterval(() => bill(r), 5000);
+    if (r.cheap) { r.eyes = new Eyes($('video')); r.look = setInterval(() => r.link.look(r.eyes.next()), 500); }
     keepAwake();
     learn(r);
   } catch (e) {
@@ -83,11 +86,12 @@ async function connect(r, resume) {
   });
   r.link?.close();
   r.link = link;
-  await link.open({ media: r.media, audio: $('voice'), zh: lang === 'zh', history: memory.recent(), resume, notes: r.guide.opening });
+  await link.open({ media: r.media, audio: $('voice'), stills: r.cheap, zh: lang === 'zh', history: memory.recent(), resume, notes: r.guide.opening });
   if (run !== r) { link.close(); throw new Error('cancelled'); }
   hint('');
   r.deadline = Date.now() + api.secondsLeft() * 1000;
-  r.since = Date.now();
+  r.since = r.spoke = Date.now();
+  if (r.cheap && !resume) link.tell('(The session has just started. Greet them now in one short line.)');
   r.bubble = {};
   meter(r, $('voice').srcObject);
   state('live');
@@ -100,7 +104,18 @@ async function learn(r) {
   await new Promise((done) => setTimeout(done, 2500));
   while (run === r) {
     if (!r.guide.game) await r.guide.study().catch((e) => console.warn('guide', e.message, e.detail ?? ''));
-    if (r.guide.undelivered) r.waiting = (r.waiting ?? 0) + 1; else r.waiting = 0;
+    if (r.cheap) {
+      const quiet = Date.now() - r.spoke, age = Date.now() - r.since;
+      const notes = document.body.dataset.state === 'live' && r.guide.take();
+      if (notes) r.link.tell(notes, true);
+      // 太久没人说话而画面在动，轻轻推她一下
+      if (quiet > (r.link.call?.proactive ? 60_000 : 25_000) && r.eyes?.moved > r.spoke) {
+        r.spoke = Date.now();
+        r.link.tell('(No one has spoken for a while. If the latest picture shows something worth a short reaction or tip, say it in one line. Otherwise stay silent.)');
+      }
+      // 聊得越久，每句话要带的上文越长越贵。隔 8 分钟趁安静换一通新的，记忆和攻略都带过去
+      if (age > 14 * 60_000 || (age > 8 * 60_000 && quiet > 4000)) await connect(r, true).catch(() => run === r && r.link.over && ended(r));
+    } else if (r.guide.undelivered) r.waiting = (r.waiting ?? 0) + 1; else r.waiting = 0;
     if (r.waiting > 2 && document.body.dataset.state === 'live' && Date.now() - r.spoke > 4000) {
       r.waiting = 0;
       await connect(r, true).catch(() => run === r && r.link.over && ended(r));
@@ -148,6 +163,7 @@ function stop(message = '') {
     r.link?.close();
     clearInterval(r.clock);
     clearInterval(r.bill);
+    clearInterval(r.look);
     cancelAnimationFrame(r.raf);
     r.media?.getTracks().forEach((x) => x.stop());
     r.ctx.close();
@@ -171,6 +187,7 @@ new ResizeObserver(() => { $('scroll').scrollTop = $('scroll').scrollHeight; }).
 
 function say(r, who, text, fresh) {
   r.spoke = Date.now();
+  if (who === 'user' && r.eyes) r.link.look(r.eyes.next(true));
   memory.add(who, text, fresh);
   const box = $('scroll');
   const follow = box.scrollHeight - box.scrollTop - box.clientHeight < 80;   // 往上翻看时不要抢滚动
@@ -198,7 +215,19 @@ function showPlan(steps) {
   }));
 }
 
-const showLeft = (r) => { $('left').textContent = span(Math.round((r.deadline - Date.now()) / 1000)); };
+const usd = (n) => `$${n.toFixed(2)}`;
+const showLeft = () => { $('left').textContent = usd(api.thisGame); };
+
+/** 设置里的两种模型：选用哪个，各花了多少 */
+function showModels() {
+  for (const b of document.querySelectorAll('[data-model]')) {
+    const s = api.stats[b.dataset.model];
+    b.setAttribute('aria-pressed', b.dataset.model === api.model);
+    b.querySelector('span').textContent = s?.seconds > 20 ? t.spent(Math.max(1, Math.round(s.seconds / 60)), usd(s.usd), usd(s.usd / s.seconds * 3600)) : t.unused;
+  }
+  $('today').textContent = span(api.secondsLeft());
+}
+for (const b of document.querySelectorAll('[data-model]')) b.onclick = () => { api.model = b.dataset.model; showModels(); };
 const showMic = () => { $('bar').textContent = $('mic').getAttribute('aria-pressed') === 'true' ? t.bar : t.barMuted; };
 
 /** 声波和头像光圈跟着她的声音动 */
@@ -245,7 +274,7 @@ $('sound').onclick = () => { $('voice').muted = !flip($('sound')); };
 $('settings').onclick = () => {
   $('forget').disabled = memory.empty;
   $('forget').textContent = t.forget;
-  $('today').textContent = span(api.secondsLeft());
+  showModels();
   $('sheet').showModal();
 };
 $('forget').onclick = () => { memory.clear(); $('forget').disabled = true; $('forget').textContent = t.forgot; greet(); };
