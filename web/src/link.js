@@ -1,97 +1,50 @@
-import { GoogleGenAI, InteractionWebRTCTransport } from '@google/genai/web';
-import { Fail } from './api.js';
-
-const GAP = 1500; // 毫秒：同一个人停顿超过这么久，算新的一句
-
-/** 和 Gemini Live 的一通对话：麦克风上行，声音下行，字幕走数据通道。画面不走这里，发给我们自己的服务器看 */
+// 语音线路：麦克风的声音发给服务器，她的声音和字幕从服务器回来
 export class Link {
-  /** renew() 换一张通行证，Google 换机器时用 */
-  constructor(renew, on) {
-    Object.assign(this, on);
-    this.renew = renew;
-    this.over = false;
-    this.last = { user: -Infinity, assistant: -Infinity };
-    this.who = new Map();
+  constructor(on) { this.on = on; this.over = false; this.playing = new Set(); this.next = 0; }
+
+  async open({ url, ctx, media, audio }) {
+    this.ctx = ctx;
+    await ctx.audioWorklet.addModule('/mic.js');
+    this.out = ctx.createMediaStreamDestination(); // 经过 <audio> 播放，浏览器才好消掉回声
+    audio.srcObject = this.out.stream;
+    audio.play().catch(() => {});
+    const ws = this.ws = new WebSocket(url);
+    ws.binaryType = 'arraybuffer';
+    await new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('offline')), 25_000);
+      ws.onmessage = (e) => {
+        if (typeof e.data !== 'string') return this.play(e.data);
+        const m = JSON.parse(e.data);
+        if (m.type === 'ready') { clearTimeout(t); ok(); this.on.onLeft?.(m); } else if (m.type === 'say') this.on.onSay?.(m.who, m.text, m.fresh);
+        else if (m.type === 'stop') this.hush(); else if (m.type === 'left') this.on.onLeft?.(m); else if (m.type === 'end') this.reason = m.reason;
+      };
+      ws.onclose = () => { clearTimeout(t); no(new Error(this.reason ?? 'offline')); if (!this.over) { this.over = true; this.on.onEnd?.(this.reason); } };
+    });
+    this.src = ctx.createMediaStreamSource(new MediaStream(media.getAudioTracks()));
+    this.mic = new AudioWorkletNode(ctx, 'mic');
+    this.mic.port.onmessage = (e) => { if (ws.readyState === 1 && ws.bufferedAmount < 200_000) ws.send(e.data); };
+    this.mute = ctx.createGain(); // 接到输出上，节点才会一直工作；音量为 0，不会听到自己
+    this.mute.gain.value = 0;
+    this.src.connect(this.mic).connect(this.mute).connect(ctx.destination);
+    this.on.onVoice?.();
   }
 
-  async open({ media, audio, call, token }) {
-    Object.assign(this, { media, audio, call, token });
-    try { await this.#join(); } catch (e) { this.close(); throw e; }
-    this.#listen();
+  /** 她的声音：一小段一小段接着排队播 */
+  play(data) {
+    const pcm = new Int16Array(data), buf = this.ctx.createBuffer(1, pcm.length, 24000), ch = buf.getChannelData(0);
+    for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+    const s = this.ctx.createBufferSource(), at = Math.max(this.ctx.currentTime + 0.04, this.next);
+    s.buffer = buf;
+    s.connect(this.out);
+    s.onended = () => this.playing.delete(s);
+    s.start(at);
+    this.next = at + buf.duration;
+    this.playing.add(s);
   }
+  /** 你开口了：她马上停 */
+  hush() { for (const s of this.playing) { try { s.stop(); } catch { /* 已经播完 */ } } this.playing.clear(); this.next = 0; }
 
-  async #join() {
-    const ai = new GoogleGenAI({ apiKey: this.token, apiVersion: 'v1beta' });
-    const transport = new InteractionWebRTCTransport({ mediaStream: new MediaStream(this.media.getAudioTracks()), audioElement: this.audio });
-    let session;
-    try { session = await ai.interactions.connect(this.call, { transport, api_version: 'v1beta' }, { timeout_ms: 20_000 }); } catch (e) { throw new Fail('rtc', e.message); }
-    if (this.over) { session.complete?.().catch(() => {}); throw new Fail('cancelled'); }
-    this.session = session;
-    this.onVoice?.();
-  }
-
-  async #listen() {
-    for (;;) {
-      let move = false;
-      try {
-        for await (const ev of this.session.receive()) {
-          if (this.over) return;
-          if (ev.event_type === 'interaction.requires_reconnection') { move = true; break; }
-          if (ev.event_type === 'interaction.completed' || ev.event_type === 'interaction.cancelled') break;
-          this.#event(ev);
-        }
-      } catch (e) { this.onError(e.message); }
-      if (this.over) return;
-      this.session.detach?.();
-      if (!move) return this.#end();
-      try { this.token = await this.renew(); await this.#join(); } catch (e) { this.onError(e.message); return this.#end(); } // Google 换机器，同一通接着聊
-    }
-  }
-
-  #event(ev) {
-    if (ev.event_type === 'usage_update') return this.onUsage(ev.usage ?? ev);
-    switch (ev.event_type) {
-      case 'output.transcript.start': this.who.set(ev.transcript_id, ev.source === 'user' ? 'user' : 'assistant'); this.turn = true; return;
-      case 'output.transcript.stop': return this.who.delete(ev.transcript_id);
-      case 'output.transcript.delta':
-        if (ev.text && ev.transcription_type !== 'interim') this.#say(this.who.get(ev.transcript_id) ?? 'assistant', ev.text);
-        return;
-      case 'function_call': this.#call(ev); return;
-      case 'error': this.onError(ev.error?.message ?? 'error');
-    }
-  }
-
-  async #call({ call_id, name, arguments: args }) {
-    const session = this.session;
-    let result = { ok: false };
-    try {
-      const a = typeof args === 'string' ? JSON.parse(args) : args;
-      result = await this.onCall(name, a);
-    } catch (e) { this.onError(e.message); }
-    if (this.over || session !== this.session) return;
-    session.send({ event_type: 'function_result', call_id, name, is_error: !result.ok, result }).catch((e) => this.onError(e.message));
-  }
-
-  #say(who, text) {
-    const now = Date.now(), gap = now - this.last[who];
-    const fresh = gap > GAP || (this.speaker !== who && (this.turn || gap > GAP / 3));
-    this.turn = false;
-    this.last[who] = now;
-    this.speaker = who;
-    this.onSay(who, text, fresh);
-  }
-
-  /** 通话中途递一段文字。silent 只是让她知道，不用回应 */
-  tell(text, silent) {
-    if (this.over || !this.session) return;
-    this.session.send({ event_type: 'input', content: [{ type: 'text', text }], mode: silent ? 'silent' : 'immediate' }).catch((e) => this.onError(e.message));
-  }
-
-  #end() { this.over = true; this.onEnd(); }
-
-  close() {
-    if (this.over) return;
-    this.over = true;
-    this.session?.complete?.().catch(() => {});
-  }
+  /** 递纸条。silent 是只让她知道，不用开口 */
+  tell(text, silent = false) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ type: 'tell', text, silent })); }
+  close() { this.over = true; this.hush(); this.ws?.close(); this.mic?.disconnect(); this.src?.disconnect(); }
 }

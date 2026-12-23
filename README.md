@@ -3,7 +3,7 @@
 手机架在屏幕旁，AI 看着画面陪玩、聊天、查攻略。
 
 ## 怎么分工
-- **嘴**：手机和 Google 直接通语音，只传声音。真正的 Key 不出服务器，手机只拿到单次通话的临时通行证。
+- **嘴**：通义实时语音模型（经 API易）。手机的声音先到我们的服务器，再由服务器转给模型（`server/voice.js`），Key 不出服务器；时长用完服务器直接断线。默认声音是带台湾腔的 Qiao，`VOICES` 可改，用户在设置里可切换。
 - **眼**：手机约 5 秒发一张图给服务器，由便宜的模型看懂；画面不存。
 - **专家**：玩家说完一句，服务器判断要不要查攻略。先查库里的，没有再联网，还没有就说不确定。
 - **记忆、时长、付款**：都在服务器（Postgres）。时长按服务器的钟扣，手机报的不作数。
@@ -13,7 +13,7 @@
 
     npm install && npm run build
     createdb gamemate_test
-    DATABASE_URL=... GEMINI_API_KEY=... npm start
+    DATABASE_URL=... AI_API_KEY=... npm start
     TEST_DATABASE_URL=... npm test            # 会清空这个测试库
     CAM=画面.mjpeg node test/phone.e2e.mjs zh-CN   # 另需 gamemate_e2e_zh / _en 两个库
 
@@ -25,7 +25,7 @@
 | ORIGIN | 网站地址，如 https://play.example.com，必须 HTTPS |
 | DATABASE_URL | Postgres |
 | APP_SECRET | 随机长串。换掉会让所有人重新登录，也会让“已领过试用”的记录失效 |
-| GEMINI_API_KEY | Google 的 Key |
+| AI_API_KEY | API易 的 Key（语音、看画面、查攻略共用） |
 | RESEND_API_KEY、MAIL_FROM | 发登录码 |
 | SUPPORT_EMAIL、ADMINS、TESTERS | 联系邮箱、后台账号、可用模拟付款的账号 |
 | FREE_USD_PER_DAY | 每天免费试用的总成本上限，默认 30 |
@@ -51,7 +51,7 @@
 价格都在 `server/config.js`。后台 `/admin` 会列出每一局每小时的成本。
 
 ## 还没验证的
-- 真实语音通话，以及服务器主动挂断 Google 通话（要原生接口的 Key）
+- 真实语音通话（开发机发不出 WebSocket；上线后管理员打开 `/api/admin/voicetest` 自检）
 - 联网查资料、真实邮件、真实付款
-- 攻略最后一批改动后的向量和考试（Google 余额用完了）
+- 攻略最后一批改动后的考试没有重跑
 - 协议和隐私政策是草稿，要律师看过

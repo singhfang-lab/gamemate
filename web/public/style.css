@@ -110,3 +110,4 @@ dialog small { display: block; color: var(--dim); font-size: 13px; }
 .page .row { display: flex; gap: 10px; margin-top: 20px; } .page button { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: #24254699; }
 .page .warn { padding: 12px 14px; border-radius: 12px; background: #4a3a1c; color: #ffe2ab; }
 .scroll { overflow-x: auto; } .page table { border-collapse: collapse; width: 100%; font-size: 14px; } .page td, .page th { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+dialog select { min-height: 44px; max-width: 62%; padding: 0 10px; border-radius: 12px; border: 1px solid #7d7eb4; background: #15162c; color: var(--text); font: inherit; }

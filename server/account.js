@@ -14,7 +14,7 @@ export async function me({ user }) {
     one('select 1 from lines where user_id=$1 limit 1', [user.id]),
     one('select expires_at from grants where user_id=$1 and left_seconds > 0 and expires_at > now() order by expires_at limit 1', [user.id]),
   ]);
-  return { email: user.email, left: b.n, paid: b.paid, expires: soon?.expires_at, sub: sub && { product: sub.product, until: sub.period_end, cancel: sub.cancel }, known: Boolean(last || bond), admin: user.admin || undefined, products: products(), canPay: canPay(user), mock: config.pay === 'mock', support: config.support };
+  return { email: user.email, left: b.n, paid: b.paid, expires: soon?.expires_at, sub: sub && { product: sub.product, until: sub.period_end, cancel: sub.cancel }, known: Boolean(last || bond), admin: user.admin || undefined, products: products(), canPay: canPay(user), voices: config.voices, mock: config.pay === 'mock', support: config.support };
 }
 export async function history({ user }) {
   return {
@@ -58,15 +58,14 @@ export async function report({ user, body }) {
 }
 export async function admin({ user }) {
   if (!user.admin) throw new Oops(404, 'not_found');
-  const [sum, costs, plays, sales, reports, stuck] = await Promise.all([
+  const [sum, costs, plays, sales, reports] = await Promise.all([
     one("select (select count(*) from users) users, (select count(distinct user_id) from plays where created_at > now() - interval '1 day') today, (select coalesce(sum(seconds),0) from plays)::float / 3600 hours, (select count(*) from plays where state='live') live"),
     q("select kind, model, count(*) n, sum(micros)::float/1e6 usd, sum((tokens->>'in')::float) tokens_in, sum((tokens->>'cached')::float) cached, sum((tokens->>'out')::float) tokens_out from costs where at > now() - interval '30 days' group by 1,2 order by usd desc"),
     q("select p.created_at, p.game, p.seconds, p.reason, coalesce((select sum(micros) from costs c where c.play_id = p.id),0)::float/1e6 usd from plays p order by p.created_at desc limit 40"),
     q('select product, state, provider, count(*) n, sum(cents) cents from orders group by 1,2,3 order by 1,2'),
     q("select id, text, at from reports where state='open' order by at desc limit 50"),
-    q('select tries, error, created_at from hangups where tries > 3 limit 20'),
   ]);
-  return { sum, costs, plays, sales, reports, stuck };
+  return { sum, costs, plays, sales, reports };
 }
 /** 到期的数据自动清掉：聊天 90 天，登录和验证码过期就删 */
 export async function tidy() {

@@ -7,7 +7,7 @@ import { q } from './db.js';
 
 export class Oops extends Error { constructor(status, code, extra = {}) { super(code); Object.assign(this, { status, code, extra }); } }
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', jpg: 'image/jpeg', png: 'image/png', webmanifest: 'application/manifest+json' };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; media-src blob: mediastream:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; media-src blob: mediastream:; connect-src 'self' " + config.origin.replace(/^http/, 'ws') + "; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const HEADERS = { 'content-security-policy': CSP, 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'permissions-policy': 'camera=(self), microphone=(self), geolocation=()', 'strict-transport-security': 'max-age=31536000' };
 
 /** 限流：同一个 key 在 seconds 内最多 max 次 */

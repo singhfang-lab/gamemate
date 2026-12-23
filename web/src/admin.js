@@ -13,5 +13,5 @@ try {
   table('Overview', [d.sum]);
   table('Cost, 30 days', d.costs);
   table('Sessions, with cost per hour', d.plays.map((p) => ({ created_at: p.created_at, game: p.game, minutes: p.seconds / 60, reason: p.reason, usd: p.usd, usd_per_hour: p.seconds > 60 ? p.usd / p.seconds * 3600 : null })));
-  table('Orders', d.sales); table('Reports', d.reports); table('Calls that would not hang up', d.stuck);
+  table('Orders', d.sales); table('Reports', d.reports);
 } catch { out.append(el('p', 'Sign in on the home page with an admin email first.')); }

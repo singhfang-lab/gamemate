@@ -38,14 +38,12 @@ create index if not exists ledger_user on ledger (user_id, at desc);
 create table if not exists plays (
   id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade,
   state text not null default 'opening' check (state in ('opening','live','ended')),
-  call_id text, old_calls text[] not null default '{}', game text,
+  game text,
   created_at timestamptz not null default now(), started_at timestamptz, last_beat timestamptz not null default now(), charged_at timestamptz,
-  ended_at timestamptz, reason text, seconds int not null default 0, renewed_at timestamptz
+  ended_at timestamptz, reason text, seconds int not null default 0
 );
 create unique index if not exists plays_one on plays (user_id) where state <> 'ended';
 create index if not exists plays_open on plays (last_beat) where state <> 'ended';
--- 还没确认挂断的 Google 通话，一直重试到成功
-create table if not exists hangups (call_id text primary key, tries int not null default 0, next_at timestamptz not null default now(), created_at timestamptz not null default now(), error text);
 
 -- 成本与用户脱钩：删号后只剩金额，不剩人
 create table if not exists costs (

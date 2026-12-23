@@ -25,7 +25,7 @@ const REACT = {
   bad: 'That just went wrong for them. Be on their side in one short line: comfort them, blame the game, bad luck or yourself. Never point out their mistake, no advice.',
   wow: 'React out loud in a few words, as their sweet friend. No advice.',
 };
-const FINAL = ['empty', 'login', 'ended', 'trial_full', 'moved'];
+const FINAL = ['empty', 'login', 'ended', 'trial_full', 'moved', 'lost', 'failed', 'done', 'voice', 'dropped'];
 const state = (s) => { document.body.dataset.state = s; $('status').textContent = s === 'connecting' ? t.reconnecting : t.playing; };
 const notice = (m, good = false) => { $('notice').className = good ? 'good' : ''; $('notice').hidden = !m; $('notice').textContent = m || ''; };
 const hint = (m, ms) => { clearTimeout(hint.t); $('hint').hidden = !m; $('hint').textContent = m || ''; if (m && ms) hint.t = setTimeout(() => hint(''), ms); };
@@ -52,7 +52,7 @@ async function start() {
   $('start').disabled = true;
   $('start').querySelector('span').textContent = t.starting;
   document.body.dataset.state = 'connecting';
-  const r = { tries: 0, spoke: Date.now(), lines: [], outbox: [], usage: [], bubble: {}, game: '' };
+  const r = { tries: 0, spoke: Date.now(), lines: [], bubble: {}, game: '' };
   pace.reset();
   r.ctx = new AudioContext();         // 必须在点击的当下创建，否则 iPhone 不让出声
   r.ctx.resume();
@@ -67,12 +67,11 @@ async function start() {
     $('chat').replaceChildren();
     const p = await api('plays', { lang });
     r.play = p.play; r.left = p.left;
-    await connect(r, p, false);
+    await connect(r, false);
     $('home').hidden = true;
     $('live').hidden = false;
     r.eyes = new Eyes($('video'));
     r.look = setInterval(() => watch(r), 500);
-    r.beat = setInterval(() => beat(r), p.beat * 1000);
     r.mind = setInterval(() => idle(r), 5000);
     keepAwake();
   } catch (e) {
@@ -86,53 +85,34 @@ async function start() {
   }
 }
 
-async function connect(r, call, resume) {
-  const link = new Link(async () => (await api(`plays/${r.play}/token`, {})).token, {
-    onSay: (who, text, fresh) => run === r && say(r, who, text, fresh),
-    onUsage: (u) => r.usage.push(u),
-    onCall: (name, args) => (name === 'look_up' ? lookUp(r, String(args?.question ?? '')) : { ok: false }),
-    onError: (m) => console.warn('live', m),
+async function connect(r, resume) {
+  const link = new Link({
+    onSay: (who, text, fresh) => run === r && r.link === link && say(r, who, text, fresh),
+    onLeft: (m) => run === r && left(r, m),
     onVoice: () => run === r && r.link === link && meter(r, $('voice').srcObject),
-    onEnd: () => run === r && r.link === link && dropped(r),
+    onEnd: (reason) => run === r && r.link === link && dropped(r, reason),
   });
   r.link?.close();
   r.link = link;
-  await link.open({ media: r.media, audio: $('voice'), call: call.call, token: call.token });
+  const voice = encodeURIComponent(store.getItem('voice') ?? '');
+  await link.open({ url: `${location.origin.replace(/^http/, 'ws')}/api/plays/${r.play}/voice?voice=${voice}`, ctx: r.ctx, media: r.media, audio: $('voice') });
   if (run !== r) { link.close(); throw new Error('cancelled'); }
-  r.call = call.call;
-  r.joined = true;
-  await beat(r);
-  if (run !== r) return;
   r.since = r.spoke = Date.now();
   if (!resume) link.tell('(The session has just started. Greet them now, sweetly, in one short line. If something you remember fits, use it instead of a plain hello. If you do not know what they would like to be called, ask.)');
-  if (r.know) link.tell(r.know, true);
+  else if (r.know) link.tell(r.know, true);
   r.bubble = {};
-  meter(r, $('voice').srcObject);
   state('live');
   showMic();
   hint('');
 }
 
-/** 心跳：告诉服务器还在玩，交上这几秒说的话。时长由服务器算 */
-async function beat(r) {
-  if (run !== r || r.beating) return;
-  r.beating = true;
-  const cut = Date.now() - 2500, done = r.outbox.filter((l) => l.at < cut), usage = r.usage.splice(0, 20);
-  r.outbox = r.outbox.filter((l) => l.at >= cut);
-  try {
-    const o = await api(`plays/${r.play}/beat`, { joined: r.joined, call: r.call, usage, lines: done.map(({ role, text }) => ({ role, text })) });
-    r.misses = 0; r.left = o.left;
-    showLeft(r);
-    if (o.ended) { stop(t[o.ended] ?? t.dropped); if (o.ended === 'empty') plans(); return; }
-    if (o.rest) { hint(t.rest, 20_000); r.link.tell('(They have been playing for two hours straight. Tell them so in one short friendly line and suggest a stretch. Do not push.)'); }
-    if (o.left < 100 && !r.warned) { r.warned = true; hint(t.low(Math.ceil(o.left / 60)), 12_000); }
-  } catch (e) {
-    r.outbox = [...done, ...r.outbox]; r.usage.unshift(...usage);
-    if (run !== r) return;
-    if (e.message === 'ended') return stop(t.moved);
-    if (e.message === 'login') { me = null; stop(t.mailTitle); return; }
-    if (e.message === 'offline' && ++r.misses > 3) stop(t.dropped);
-  } finally { r.beating = false; }
+/** 服务器每 10 秒报一次还剩多久。时长由服务器算 */
+function left(r, m) {
+  if (typeof m.left !== 'number') return;
+  r.left = m.left;
+  showLeft(r);
+  if (m.rest) { hint(t.rest, 20_000); r.link.tell('(They have been playing for two hours straight. Tell them so in one short friendly line and suggest a stretch. Do not push.)'); }
+  if (m.left < 100 && !r.warned) { r.warned = true; hint(t.low(Math.ceil(m.left / 60)), 12_000); }
 }
 
 /** 看一眼画面。服务器看懂以后，告诉她现在是什么情况、要不要开口 */
@@ -174,15 +154,10 @@ async function watch(r, urgent = false) {
   } catch (e) { if (e.message === 'ended') { if (run === r) stop(t.dropped); } else console.warn('see', e.message); } finally { r.seeing = false; }
 }
 
-/** 没人说话时：偶尔轻轻推她一下；聊久了趁安静换一通新的，不然越聊越贵 */
-async function idle(r) {
-  if (run !== r || document.body.dataset.state !== 'live' || r.moving) return;
-  const quiet = Date.now() - r.spoke, age = Date.now() - r.since;
-  if (age > 14 * 60_000 || (age > 7 * 60_000 && quiet > 4000)) {
-    r.moving = true;
-    try { await connect(r, await api(`plays/${r.play}/renew`, {}, { ms: 50_000 }), true); } catch (e) { console.warn('renew', e.message); if (run === r) { if (r.link.over) dropped(r); else r.since = Date.now() - 5 * 60_000; } } finally { r.moving = false; }
-    return;
-  }
+/** 没人说话时：偶尔轻轻推她一下 */
+function idle(r) {
+  if (run !== r || document.body.dataset.state !== 'live') return;
+  const quiet = Date.now() - r.spoke;
   if (!pace.quiet && quiet > pace.rest * 2000 && r.eyes.moved > r.spoke) {
     r.spoke = Date.now();
     r.opener = ((r.opener ?? -1) + 1) % OPENERS.length;
@@ -190,14 +165,16 @@ async function idle(r) {
   }
 }
 
-async function dropped(r) {
-  if (r.moving && !r.link.over) return;
+/** 线路断了。服务器说了原因就照办；没说就是网络问题，自己重连几次 */
+async function dropped(r, reason) {
+  if (reason === 'empty') { stop(t.empty); return plans(); }
+  if (reason) return stop(t[reason] ?? t.dropped);
   if (Date.now() - r.since > 30_000) r.tries = 0;
   state('connecting');
   while (run === r && r.tries++ < RETRIES) {
     await new Promise((done) => setTimeout(done, 1000 * r.tries));
     if (run !== r) return;
-    try { return await connect(r, await api(`plays/${r.play}/renew`, {}, { ms: 50_000 }), true); } catch (e) { if (FINAL.includes(e.message)) return run === r && stop(why(e)); }
+    try { return await connect(r, true); } catch (e) { if (FINAL.includes(e.message)) return run === r && stop(why(e)); }
   }
   if (run === r) stop(t.dropped);
 }
@@ -207,7 +184,7 @@ function stop(message = '') {
   run = null;
   if (r) {
     r.link?.close();
-    for (const x of [r.beat, r.look, r.mind]) clearInterval(x);
+    for (const x of [r.look, r.mind]) clearInterval(x);
     clearTimeout(r.due);
     cancelAnimationFrame(r.raf);
     r.media?.getTracks().forEach((x) => x.stop());
@@ -226,13 +203,10 @@ function stop(message = '') {
   show();
   notice(message);
 }
-/** 交上最后几句话，再让服务器挂断。关页面时也要发得出去 */
+/** 告诉服务器结束。关页面时也要发得出去 */
 async function finish(r) {
   if (r.finished) return;
   r.finished = true;
-  const lines = r.outbox.splice(0).map(({ role, text }) => ({ role, text }));
-  const last = lines.length || r.usage.length ? api(`plays/${r.play}/beat`, { lines, usage: r.usage.splice(0, 20) }, { keepalive: true }).catch(() => {}) : null;
-  if (document.visibilityState === 'visible') await last;
   await api(`plays/${r.play}/end`, {}, { keepalive: true });
 }
 
@@ -261,21 +235,7 @@ async function check(r, said) {
   }
   if (a.kind !== 'game') return;
   if (a.found) showPlan('', [a.answer]);
-  if (job?.taken) return; // 她自己来拿过答案了
   r.link.tell(`(GUIDE ANSWER to what they just asked, "${a.question}": ${a.answer}\nTell them now in your own sweet voice, in their language: every fact and step, in order, in two to four short sentences. If you already said something different, say you got it wrong. Add nothing that is not here.)`);
-}
-/** 她要查攻略：跟程序正在查的合成一次 */
-async function lookUp(r, question) {
-  const said = r.lines.findLast((l) => l.role === 'user')?.text.trim() || question;
-  clearTimeout(r.due); r.due = 0;
-  const work = ask(r, said), job = r.asking;
-  job.taken = true;
-  try {
-    let a = await work;
-    if (a.kind !== 'game' && question) a = await api(`plays/${r.play}/ask`, { said: question, lines: [] }, { ms: 30_000 });
-    if (a.kind === 'game' && a.found && run === r) showPlan('', [a.answer]);
-    return a.kind === 'game' ? { ok: true, answer: a.answer } : { ok: true, answer: 'Nothing to look up. Just answer them as a friend, without game facts.' };
-  } catch { return { ok: false, answer: "Couldn't check this time. Say you're not sure; don't guess." }; }
 }
 const quiet = (r) => { pace.hush(); r.link.tell('(They want quiet. Say nothing more until they speak to you.)', true); };
 
@@ -283,9 +243,7 @@ function say(r, who, text, fresh) {
   r.spoke = Date.now();
   const role = who === 'user' ? 'user' : 'ai';
   let line = !fresh && r.lines.findLast((l) => l.role === role);
-  // 已经交给服务器的句子又接着说，就另起一条，不丢字
-  if (line && !r.outbox.includes(line)) line = null;
-  if (line) { line.text += text; line.at = Date.now(); } else { line = { role, text, at: Date.now() }; r.lines.push(line); r.outbox.push(line); if (r.lines.length > 40) r.lines.shift(); }
+  if (line) { line.text += text; line.at = Date.now(); } else { line = { role, text, at: Date.now() }; r.lines.push(line); if (r.lines.length > 40) r.lines.shift(); }
   if (who === 'user') {
     const said = line.text.trim(), hush = pace.you(said, fresh) === 'hush';
     watch(r, true);
@@ -390,6 +348,8 @@ async function settings() {
     $('who').textContent = me.email;
     $('time').textContent = mins(me.left);
     $('expires').textContent = me.expires ? t.until(day(me.expires)) : '';
+    const now = store.getItem('voice') || me.voices[0];
+    $('voicePick').replaceChildren(...me.voices.map((v) => Object.assign(document.createElement('option'), { value: v, textContent: t.voices[v] ?? v, selected: v === now })));
     $('subLine').hidden = !me.sub;
     if (me.sub) { $('subNote').textContent = (me.sub.cancel ? t.subOff : t.subOn)(day(me.sub.until)); $('subGo').textContent = me.sub.cancel ? t.keepSub : t.cancelSub; }
   }
@@ -397,6 +357,7 @@ async function settings() {
 }
 $('settings').onclick = async () => { await refresh().catch(() => {}); settings(); };
 $('more').onclick = plans;
+$('voicePick').onchange = () => store.setItem('voice', $('voicePick').value);
 $('subGo').onclick = () => submit($('sheet'), async () => { await api('sub', { cancel: !me.sub.cancel }); await refresh(); settings(); });
 $('signOut').onclick = () => submit($('sheet'), async () => { await api('logout', {}); me = null; show(); $('sheet').close(); });
 $('view').onclick = () => submit($('sheet'), async () => {
