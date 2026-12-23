@@ -24,9 +24,10 @@ export async function sendCode({ body, ip }) {
   await limit(`code:${sign('mail', email)}`, 5, 3600);
   const last = await one("select 1 from codes where email=$1 and sent_at > now() - interval '40 seconds'", [email]);
   if (last) throw new Oops(429, 'slow_down');
-  const code = String(randomInt(1_000_000)).padStart(6, '0');
+  const fixed = !config.mailKey && config.testerCode && config.testers.includes(email); // 内测：还没接邮件，名单里的人用固定码
+  const code = fixed ? config.testerCode : String(randomInt(1_000_000)).padStart(6, '0');
   await q("insert into codes values ($1,$2,0,now(),now() + interval '10 minutes') on conflict (email) do update set hash=$2, tries=0, sent_at=now(), expires_at=now() + interval '10 minutes'", [email, sign('code', `${email}:${code}`)]);
-  await mail(email, code, body.lang === 'zh');
+  if (!fixed) await mail(email, code, body.lang === 'zh');
   return { ok: true };
 }
 

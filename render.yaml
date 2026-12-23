@@ -1,0 +1,27 @@
+# Render 一键部署：New → Blueprint → 选这个仓库。标了 sync: false 的三项在页面上填
+databases:
+  - name: gamemate-db
+    plan: free
+    region: singapore
+services:
+  - type: web
+    name: gamemate
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: gamemate-db, property: connectionString }
+      - key: APP_SECRET
+        generateValue: true
+      - key: AI_API_KEY        # API易 的 Key
+        sync: false
+      - key: TESTERS           # 你的邮箱：只有它能登录和用模拟付款
+        sync: false
+      - key: TESTER_CODE       # 自己定 6 位数字，当登录码
+        sync: false
+      - key: OPERATOR
+        value: GameMate (private test)
+      - key: SUPPORT_EMAIL
+        value: support@example.com

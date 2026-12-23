@@ -6,7 +6,7 @@ const H = 3600;
 export const config = {
   prod,
   port: Number(e.PORT) || 8080,
-  origin: need('ORIGIN', `http://localhost:${Number(e.PORT) || 8080}`),
+  origin: e.ORIGIN || e.RENDER_EXTERNAL_URL || need('ORIGIN', `http://localhost:${Number(e.PORT) || 8080}`),
   database: need('DATABASE_URL', 'postgres://gamemate:gamemate@localhost/gamemate'),
   secret: need('APP_SECRET', randomBytes(32).toString('hex')),
   aiKey: need('AI_API_KEY', 'proxy-injected'),                // 一把 Key：语音、看画面、查攻略都用它
@@ -14,10 +14,11 @@ export const config = {
   voiceUrl: e.VOICE_URL || 'wss://api.apiyi.com/v1/realtime',
   voices: (e.VOICES || 'Qiao,Angel,Tina,Momo').split(',').map((s) => s.trim()).filter(Boolean), // 第一个是默认声音
   swapMinutes: Number(e.VOICE_SWAP_MINUTES ?? 10),            // 聊这么久就悄悄换一条新线，免得上文越积越贵；0 是不换
-  mailKey: need('RESEND_API_KEY', ''), mailFrom: need('MAIL_FROM', ''),
+  mailKey: e.RESEND_API_KEY || '', mailFrom: e.MAIL_FROM || '', // 没配邮件时，只有内测名单能登录
   support: e.SUPPORT_EMAIL || '',
   proxies: Number(e.TRUST_PROXIES ?? (prod ? 1 : 0)),        // 前面有几层可信代理
   pay: e.PAY || 'mock',
+  testerCode: /^\d{6}$/.test(e.TESTER_CODE ?? '') ? e.TESTER_CODE : '', // 还没接邮件时，试用名单里的人用这个固定登录码
   testers: (e.TESTERS || '').toLowerCase().split(/[\s,]+/).filter(Boolean),
   admins: (e.ADMINS || '').toLowerCase().split(/[\s,]+/).filter(Boolean),
   freeUsdPerDay: Number(e.FREE_USD_PER_DAY) || 30,           // 免费试用每天最多花多少；付费用户不受影响

@@ -17,7 +17,7 @@ export const routes = {
   'POST /api/plays': plays.open, 'POST /api/plays/:id/see': plays.see, 'POST /api/plays/:id/ask': plays.askGuide, 'POST /api/plays/:id/know': plays.know,
   'POST /api/plays/:id/end': plays.close,
   'POST /api/buy': pay.buy, 'GET /api/orders/:id': pay.order, 'POST /api/orders/:id/pretend': pay.pretend, 'POST /api/sub': pay.cancel, 'POST /api/hook': pay.hook,
-  'GET /api/admin': account.admin, 'GET /api/admin/voicetest': async ({ user }) => (user.admin ? voice.selftest() : { error: 'not_found' }),
+  'GET /api/admin': account.admin, 'GET /api/admin/voicetest': async ({ user }) => (user.admin || user.tester ? voice.selftest() : { error: 'not_found' }),
 };
 
 export async function boot() {
