@@ -16,8 +16,8 @@ test('memory: distils once, survives reload, sent as background, forgets for goo
 });
 test('pace: rests longer when ignored, shorter when answered, hushes on request', () => {
   const store = mk(), c = { t: 1e9 }, p = new Pace({ store, now: () => c.t }); assert.equal(p.resting, false);
-  p.she(true); p.she(false); assert.ok(p.resting); c.t += 36_000; assert.ok(p.resting); assert.equal(p.rest, 39); c.t += 4000; assert.ok(!p.resting);
-  p.she(true); c.t += 3000; p.you('哈哈', true); assert.equal(p.rest, 34); assert.ok(!p.resting); p.she(true); assert.equal(p.count.remarks, 2);
-  c.t += 60_000; assert.equal(p.you('你别', true), undefined); assert.equal(p.you('你别吵', false), 'hush'); assert.equal(p.you('你别吵了', false), undefined); assert.ok(p.quiet && p.resting); assert.equal(p.rest, 59);
-  c.t += 60_000; p.you('这车怎么样', true); assert.ok(!p.quiet); assert.equal(new Pace({ store }).rest, 59); assert.deepEqual(p.count, { remarks: 2, answered: 1, hushed: 1, wrong: 0 });
+  p.she(true); p.she(false); assert.ok(p.resting); c.t += 61_000; assert.ok(p.resting); assert.equal(p.rest, 64); c.t += 4000; assert.ok(!p.resting);
+  p.she(true); c.t += 3000; p.you('哈哈', true); assert.equal(p.rest, 59); assert.ok(!p.resting); p.she(true); assert.equal(p.count.remarks, 2); assert.ok(p.resting);
+  c.t += 60_000; assert.equal(p.you('你别', true), undefined); assert.equal(p.you('你别吵', false), 'hush'); assert.equal(p.you('你别吵了', false), undefined); assert.ok(p.quiet && p.resting); assert.equal(p.rest, 84);
+  c.t += 60_000; p.you('这车怎么样', true); assert.ok(!p.quiet); assert.equal(new Pace({ store }).rest, 84); assert.deepEqual(p.count, { remarks: 2, answered: 1, hushed: 1, wrong: 0 });
 });

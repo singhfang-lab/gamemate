@@ -67,7 +67,7 @@ export class Pace {
   constructor({ store, now = Date.now }) {
     Object.assign(this, { store, now });
     const p = read(store, 'gamemate.pace');
-    this.rest = Math.min(120, Math.max(20, Number(p.rest) || 35)); // 秒
+    this.rest = Math.min(120, Math.max(20, Number(p.rest) || 60)); // 秒
     this.count = { remarks: 0, answered: 0, hushed: 0, wrong: 0, ...p.count };
     this.reset();
   }
@@ -76,7 +76,7 @@ export class Pace {
   /** 她说话了。你最近没开口的话，就算她主动说的 */
   she(fresh) {
     const t = this.now();
-    if (t - this.heard < 20_000) return;
+    if (t - this.heard < 20_000) { this.remark = t; return; } // 在回答你：说完也歇着，不追加
     if (fresh) {
       this.settle();
       this.count.remarks++;

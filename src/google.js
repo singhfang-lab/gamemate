@@ -1,5 +1,5 @@
 // 只在这台手机上运行：Key 存在浏览器里，只发给 Google
-import { TOOLS, prompt } from './prompt.js';
+import { tools, prompt } from './prompt.js';
 
 // 两种实时模型。rate 是每秒估价：Duplex 按时长收费，Live 1 按用量收费，先按每分钟 2.5 美分估
 export const MODELS = { duplex: { id: 'gemini-live-duplex-1', rate: 0.105 / 60 }, live1: { id: 'gemini-live-1', rate: 0.025 / 60 } };
@@ -70,9 +70,9 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
     begin() { started = spent; },
     get thisGame() { return spent - started; },
     async start({ zh, history = [], resume = false, notes = '' }) {
-      const lines = history.slice(-20).map((l) => `${l.role === 'user' ? 'User' : 'You'}: ${l.text.slice(0, 300)}`);
+      const lines = history.slice(resume ? -20 : -6).map((l) => `${l.role === 'user' ? 'User' : 'You'}: ${l.text.slice(0, 300)}`);
       const body = {
-        model: MODELS[model].id, store: false, system_instruction: prompt(zh, MODELS[model].id), tools: TOOLS,
+        model: MODELS[model].id, store: false, system_instruction: prompt(zh, MODELS[model].id), tools: tools(MODELS[model].id),
         ...((lines.length || notes) && { input: [notes, lines.length && `${resume ? 'The call dropped and just reconnected. Carry on naturally without greeting again. Conversation so far:' : 'You have played together before. Welcome them back in one short line, picking up one thing from last time if it fits. The end of your last chat:'}\n${lines.join('\n')}`].filter(Boolean).join('\n\n'), input_mode: 'silent' }),
       };
       const config = { thinking_level: model === 'live1' ? 'low' : 'medium' };

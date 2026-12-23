@@ -5,6 +5,7 @@ import { Eyes } from './eyes.js';
 import { Guide } from './guide.js';
 import { Link } from './link.js';
 import { Memory } from './memory.js';
+import { mine, newer } from './version.js';
 import { splitter } from './split.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,10 +33,10 @@ const hint = (m) => { $('hint').hidden = !m; $('hint').textContent = m || ''; };
 const greet = () => { $('hello').textContent = memory.empty ? t.hello : t.back; };
 
 /** 一次性申请摄像头和麦克风，iPhone 上分两次会互相打断。画面直接发给 Google */
-async function openMedia() {
+async function openMedia(sharp) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 10, max: 15 } },
+    video: { facingMode: 'environment', width: { ideal: sharp ? 1920 : 1280 }, height: { ideal: sharp ? 1080 : 720 }, frameRate: { ideal: 10, max: 15 } },
   });
   stream.getVideoTracks()[0].contentHint = 'detail';   // 宁可掉帧也要文字清楚
   return stream;
@@ -54,7 +55,7 @@ async function start() {
   r.ctx.resume();
   $('voice').play().catch(() => {});
   try {
-    r.media = await openMedia();
+    r.media = await openMedia(r.cheap);
     run = r;
     $('video').srcObject = new MediaStream(r.media.getVideoTracks());
     r.media.getVideoTracks()[0].addEventListener('ended', () => run === r && hint(t.lostVideo));
@@ -85,8 +86,13 @@ async function connect(r, resume) {
     onSay: (who, text, fresh) => run === r && say(r, who, text, fresh),
     onPanel: (p) => { if (run === r) { showGame(r.guide.game || p.game); showPlan(p.steps); } },
     onCall: async (name, args) => {
-      const out = await r.guide.call(name, args);
-      if (name === 'look_up') memory.looked(String(args?.question ?? ''), out.answer);
+      if (name !== 'look_up') return r.guide.call(name, args);
+      const said = memory.last('user');
+      if (r.found?.said === said) return { ok: true, answer: r.found.answer }; // 这句话刚查过
+      r.asked = said;
+      if (r.due) check(r, said); // 她抢先要查，程序就不再等，马上开始
+      const shared = r.guide.pending, out = await r.guide.call(name, args);
+      if (!shared) memory.looked(String(args?.question ?? ''), out.answer);
       return out;
     },
     onError: (m) => console.warn('live', m),
@@ -139,7 +145,7 @@ async function learn(r) {
 function snap() {
   const v = $('video');
   if (!v.videoWidth) return null;
-  const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas'), k = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight));
   c.width = v.videoWidth * k; c.height = v.videoHeight * k;
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
@@ -173,6 +179,7 @@ function stop(message = '') {
     clearInterval(r.clock);
     clearInterval(r.bill);
     clearInterval(r.look);
+    clearTimeout(r.due);
     cancelAnimationFrame(r.raf);
     r.media?.getTracks().forEach((x) => x.stop());
     r.ctx.close();
@@ -196,7 +203,23 @@ function stop(message = '') {
 new ResizeObserver(() => { $('scroll').scrollTop = $('scroll').scrollHeight; }).observe($('scroll'));
 
 /** 她主动说过一句后歇一阵不看新画面，也就不会接着念叨；歇多久由 Pace 看你的反应定 */
-const resting = (r) => pace.quiet || (Date.now() - r.since > 20_000 && pace.resting);
+const resting = (r) => pace.quiet || r.checking || (Date.now() - r.since > 20_000 && pace.resting);
+
+/** 你说完一句，程序就去查；她自己也调了 look_up 的话，答案由那边带回，不再重复递 */
+async function check(r, said) {
+  clearTimeout(r.due);
+  r.due = 0;
+  if (run !== r || said.length < 2) return;
+  const turn = r.checking = {};
+  try {
+    const found = await r.guide.hear(said);
+    if (!found || run !== r || r.checking !== turn) return;
+    memory.looked(found.question, found.answer);
+    r.found = { said, answer: found.answer };
+    if (r.asked === said) return;
+    r.link.tell(`(GUIDE ANSWER to what they just asked, "${found.question}": ${found.answer}\nTell them now in one short sentence, in their language. If you already said something different, say you got it wrong. Add nothing that is not here.)`);
+  } catch (e) { console.warn('check', e.message); } finally { if (r.checking === turn) r.checking = null; }
+}
 
 function say(r, who, text, fresh) {
   r.spoke = Date.now();
@@ -204,6 +227,9 @@ function say(r, who, text, fresh) {
   if (who === 'user') {
     const hush = pace.you(memory.last('user'), fresh) === 'hush';
     if (r.eyes) r.link.look(r.eyes.next(true));
+    clearTimeout(r.due);
+    r.due = 0;
+    if (!hush && r.cheap) r.due = setTimeout(() => check(r, memory.last('user')), 900);
     if (hush && r.cheap) r.link.tell('(They want quiet. Say nothing more until they speak to you.)', true);
   } else pace.she(fresh);
   const box = $('scroll');
@@ -296,7 +322,7 @@ $('settings').onclick = () => {
 };
 /** 对话和花费的文字版，不含 Key */
 const report = () => [
-  `GameMate ${t.total}: ${usd(api.spent)}`,
+  `GameMate ${mine} ${t.total}: ${usd(api.spent)}`,
   ...Object.entries(api.stats).map(([m, s]) => `${m}: ${Math.round(s.seconds / 60)} min, ${usd(s.usd)}`),
   `Her remarks: ${pace.count.remarks}, answered: ${pace.count.answered}, told to be quiet: ${pace.count.hushed}, told she was wrong: ${pace.count.wrong}, rest: ${pace.rest}s`,
   ...(bond.empty ? [] : ['', 'REMEMBERS', ...['player', 'moments', 'open'].flatMap((k) => bond.data[k].map((s) => `- ${k}: ${s}`))]),
@@ -313,3 +339,7 @@ $('forget').onclick = () => { memory.clear(); bond.clear(); $('forget').disabled
 document.addEventListener('visibilitychange', keepAwake);
 addEventListener('pagehide', () => { memory.save(); run?.link?.close(); });
 greet();
+// 有新版就自动换上，不用手动刷新；正在玩的时候不打断
+const update = async () => { if (!run && document.body.dataset.state !== 'connecting' && await newer() && !run && document.body.dataset.state !== 'connecting' && !document.querySelector('dialog[open]')) location.replace(`${location.pathname}?v=${Date.now()}`); };
+update();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') update(); });
