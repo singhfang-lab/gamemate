@@ -10,7 +10,7 @@ export class Memory {
   add(role, text, fresh) {
     const line = !fresh && this.lines.findLast((l) => l.role === role);
     if (line) line.text += text;
-    else this.lines.push({ role, text });
+    else this.lines.push({ role, text, at: Date.now() });
     if (this.lines.length > KEEP) this.lines.splice(0, this.lines.length - KEEP);
   }
   last(role) { return this.lines.findLast((l) => l.role === role)?.text.trim() ?? ''; }

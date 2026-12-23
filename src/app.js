@@ -109,7 +109,7 @@ async function learn(r) {
       // 太久没人说话而画面在动，轻轻推她一下
       if (quiet > (r.link.call?.proactive ? 60_000 : 25_000) && r.eyes?.moved > r.spoke) {
         r.spoke = Date.now();
-        r.link.tell('(No one has spoken for a while. If the latest picture shows something worth a short reaction or tip, say it in one line. Otherwise stay silent.)');
+        r.link.tell('(No one has spoken for a while. If the latest picture shows something new worth a short reaction, say it in one line. Otherwise stay silent.)');
       }
       // 聊得越久，每句话要带的上文越长越贵。隔 8 分钟趁安静换一通新的，记忆和攻略都带过去
       if (age > 14 * 60_000 || (age > 8 * 60_000 && quiet > 4000)) await connect(r, true).catch(() => run === r && r.link.over && ended(r));
@@ -277,7 +277,7 @@ $('settings').onclick = () => {
 const report = () => [
   `GameMate ${t.total}: ${usd(api.spent)}`,
   ...Object.entries(api.stats).map(([m, s]) => `${m}: ${Math.round(s.seconds / 60)} min, ${usd(s.usd)}`),
-  '', ...memory.lines.map((l) => `${l.role === 'user' ? 'User' : 'AI'}: ${l.text.trim()}`),
+  '', ...memory.lines.map((l) => `${l.at ? `[${new Date(l.at).toLocaleTimeString('en-GB')}] ` : ''}${l.role === 'user' ? 'User' : 'AI'}: ${l.text.trim()}`),
 ].join('\n');
 $('copy').onclick = async () => {
   let ok = true;
