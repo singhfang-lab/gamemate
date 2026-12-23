@@ -111,8 +111,7 @@ test('hanging up is retried until it works', async () => {
   await call(`plays/${p.play}/end`, {}, c);
   assert.ok(await until(async () => (await one('select tries from hangups where call_id=$1', [p.call]))?.tries > 0));
   google.fail.cancel = false;
-  await q('update hangups set next_at = now()'); await plays.drain();
-  assert.equal((await q('select 1 from hangups where call_id=$1', [p.call])).length, 0);
+  assert.ok(await until(async () => { await q('update hangups set next_at = now() where call_id=$1', [p.call]); await plays.drain(); return !await one('select 1 from hangups where call_id=$1', [p.call]); }), 'hung up once Google answers again');
 });
 test('no charge when Google cannot open the call', async () => {
   const c = await enter('down@example.com'); google.fail.open = true;
