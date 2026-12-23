@@ -1,0 +1,2492 @@
+[
+ {
+  "id": "stars-1",
+  "title": "One star",
+  "zh": "一星通缉",
+  "when": {
+   "stars_min": 1,
+   "stars_max": 1
+  },
+  "steps": [
+   "Break line of sight and leave before more patrols arrive.",
+   "If you are only suspected, walk away calmly instead of running a fight."
+  ],
+  "avoid": "Shooting police: it raises stars fastest.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "stars-2",
+  "title": "Two stars",
+  "zh": "两星通缉",
+  "when": {
+   "stars_min": 2,
+   "stars_max": 2
+  },
+  "steps": [
+   "Get out of the open: several cars come and they shoot.",
+   "Turn corners, use alleys and tunnels; let your partner shoot tyres.",
+   "Leave the search circle, then stay hidden."
+  ],
+  "avoid": "Standing and trading shots with police.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "stars-3",
+  "title": "Three stars",
+  "zh": "三星通缉",
+  "when": {
+   "stars_min": 3,
+   "stars_max": 3
+  },
+  "steps": [
+   "Expect a helicopter, dogs and roadblocks; leave main roads for alleys, tunnels or woods.",
+   "Keep moving once out of sight, because dogs can be out."
+  ],
+  "avoid": "Staying in one hiding spot while dogs search.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "stars-4",
+  "title": "Four stars",
+  "zh": "四星通缉",
+  "when": {
+   "stars_min": 4,
+   "stars_max": 4
+  },
+  "steps": [
+   "Expect special units, ramming and spike strips; keep turning corners.",
+   "Swap to a different car out of sight.",
+   "Use a tunnel or cover against the helicopter."
+  ],
+  "avoid": "Driving long straight roads in the same car.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "stars-5",
+  "title": "Five stars",
+  "zh": "五星通缉",
+  "when": {
+   "stars_min": 5,
+   "stars_max": 5
+  },
+  "steps": [
+   "Do not fight: N.O.O.S.E. and several helicopters are coming.",
+   "Get under cover, break line of sight and leave the circle.",
+   "Heal and put on armour from the loadout wheel."
+  ],
+  "avoid": "Trying to push through armoured barricades.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "stars-6",
+  "title": "Six stars",
+  "zh": "六星通缉",
+  "when": {
+   "stars_min": 6,
+   "stars_max": 6
+  },
+  "steps": [
+   "Hiding, new clothes and a respray do not work at six stars.",
+   "Expect police plus military everywhere until you are wasted or busted.",
+   "Use armour and Zombix to last longer."
+  ],
+  "avoid": "Wasting time on clothes or a respray.",
+  "sure": false,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "look-grey",
+  "title": "Grey stars: not identified",
+  "zh": "灰星：尚未认出你",
+  "when": {
+   "stars_min": 1,
+   "star_look": "grey"
+  },
+  "steps": [
+   "Walk or drive away calmly now; they do not know who you are.",
+   "Leave before the first patrol arrives.",
+   "Keep long guns out of sight."
+  ],
+  "avoid": "Running, shooting or going back to the scene.",
+  "sure": false,
+  "from": "01-systems.md > Reading the stars"
+ },
+ {
+  "id": "look-white",
+  "title": "White stars: they see you",
+  "zh": "白星：警察看见你了",
+  "when": {
+   "stars_min": 1,
+   "star_look": "white"
+  },
+  "steps": [
+   "Break line of sight: turn corners, use alleys, tunnels or woods.",
+   "Press L3+R3 for Focus briefly to see where the police are."
+  ],
+  "avoid": "Hiding while they can still see you.",
+  "sure": true,
+  "from": "01-systems.md > Reading the stars"
+ },
+ {
+  "id": "look-flashing",
+  "title": "Flashing stars: they lost sight",
+  "zh": "闪烁：警察跟丢了",
+  "when": {
+   "stars_min": 1,
+   "star_look": "flashing"
+  },
+  "steps": [
+   "Stay unseen and get out of the search circle.",
+   "In a parked car, hold Circle / B to duck.",
+   "Or go indoors, but keep moving if dogs are out."
+  ],
+  "avoid": "Driving back past a patrol.",
+  "sure": true,
+  "from": "01-systems.md > Reading the stars"
+ },
+ {
+  "id": "look-red",
+  "title": "Red stars: they still have your description",
+  "zh": "红星：仍有你的描述",
+  "when": {
+   "star_look": "red"
+  },
+  "steps": [
+   "Leave the red area on the map; the chase is over.",
+   "Clear each red icon: clothes, hat or mask, car, visible gun.",
+   "If you cannot, wait elsewhere; the icons fade with time."
+  ],
+  "avoid": "Returning to the crime scene while stars are red.",
+  "sure": true,
+  "from": "01-systems.md > Reading the stars"
+ },
+ {
+  "id": "look-red-driving",
+  "title": "Red stars while driving",
+  "zh": "红星时开车",
+  "when": {
+   "star_look": "red",
+   "mode": "driving"
+  },
+  "steps": [
+   "Swap to another car, or respray this one at Pay 'n' Spray.",
+   "Stay out of the red area on the map until the icons clear."
+  ],
+  "avoid": "Cruising past police in the described car.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "look-red-foot",
+  "title": "Red stars on foot",
+  "zh": "红星时步行",
+  "when": {
+   "star_look": "red",
+   "mode": "on_foot"
+  },
+  "steps": [
+   "Change clothes at your car's trunk, a wardrobe or a clothing shop.",
+   "Change mask, hat or glasses: hold L1 / LB, then R1 / RB for items.",
+   "Holster your gun: tap L1 / LB."
+  ],
+  "avoid": "Taking a hat off and putting the same one back on.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "text-pursuit",
+  "title": "In Pursuit",
+  "zh": "正在追捕",
+  "when": {
+   "text": [
+    "in pursuit"
+   ]
+  },
+  "steps": [
+   "Break line of sight first: corners, alleys, tunnels, woods.",
+   "Then leave the search circle and stay hidden."
+  ],
+  "avoid": "Killing officers to end the chase.",
+  "sure": true,
+  "from": "01-systems.md > Reading the stars"
+ },
+ {
+  "id": "text-visual-lost",
+  "title": "Visual Lost",
+  "zh": "失去目视",
+  "when": {
+   "text": [
+    "visual lost"
+   ]
+  },
+  "steps": [
+   "Stay out of sight and move out of the search circle.",
+   "If you stop in a car, hold Circle / B to duck."
+  ],
+  "avoid": "Leaving cover too early.",
+  "sure": true,
+  "from": "01-systems.md > Reading the stars"
+ },
+ {
+  "id": "crime-reported",
+  "title": "Crime reported",
+  "zh": "有人报警",
+  "when": {
+   "text": [
+    "crime reported"
+   ]
+  },
+  "steps": [
+   "Leave now, before the first patrol arrives.",
+   "Holster your gun and walk calmly if stars are still grey."
+  ],
+  "avoid": "Chasing the witness and adding more crimes.",
+  "sure": true,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "lose-the-cops",
+  "title": "Objective: lose the cops",
+  "zh": "目标：甩掉警察",
+  "when": {
+   "text": [
+    "lose the cops",
+    "lose the police"
+   ]
+  },
+  "steps": [
+   "Break line of sight with corners, alleys or tunnels.",
+   "Leave the search circle and stay unseen.",
+   "Clear the red icons: clothes, face, car, gun."
+  ],
+  "avoid": "Fighting police, which raises the stars.",
+  "sure": true,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "wanted-up",
+  "title": "Stars just went up",
+  "zh": "通缉升级",
+  "when": {
+   "event": "wanted_up"
+  },
+  "steps": [
+   "Stop shooting; more crimes raise the stars.",
+   "Leave the area and turn out of sight quickly."
+  ],
+  "avoid": "Killing police: that raises stars fastest.",
+  "sure": true,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "wanted-lost",
+  "title": "You got away",
+  "zh": "甩掉警察了",
+  "when": {
+   "event": "wanted_lost"
+  },
+  "steps": [
+   "If any star stays red, avoid that area for now.",
+   "Bank your cash at an ATM and sell the bags to a fence."
+  ],
+  "avoid": "Going straight back to the crime scene.",
+  "sure": true,
+  "from": "01-systems.md > Common beginner mistakes"
+ },
+ {
+  "id": "chase-driving",
+  "title": "Car chase with police",
+  "zh": "驾车被追",
+  "when": {
+   "event": "chase",
+   "mode": "driving",
+   "stars_min": 1
+  },
+  "steps": [
+   "Turn often; use alleys, tunnels and woods.",
+   "Let your partner shoot the tyres of cars behind.",
+   "Out of sight, change car or hold Circle / B to duck."
+  ],
+  "avoid": "Straight open roads.",
+  "sure": true,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "chase-foot",
+  "title": "Police chase on foot",
+  "zh": "徒步被追",
+  "when": {
+   "event": "chase",
+   "mode": "on_foot",
+   "stars_min": 1
+  },
+  "steps": [
+   "Get round corners or indoors, out of their sight.",
+   "Click L3 / LS to run; Cross / A climbs fences.",
+   "Keep moving if dogs are out."
+  ],
+  "avoid": "Hiding still with dogs nearby.",
+  "sure": true,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "helicopter-wanted",
+  "title": "Police helicopter overhead",
+  "zh": "警用直升机",
+  "when": {
+   "event": "helicopter",
+   "stars_min": 1
+  },
+  "steps": [
+   "Get under cover: a tunnel, woods or covered car park.",
+   "Keep moving out of its view; it leaves when low on fuel.",
+   "Damage also makes it withdraw."
+  ],
+  "avoid": "Driving in the open under it.",
+  "sure": true,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "police-dogs",
+  "title": "Police dogs",
+  "zh": "警犬",
+  "when": {
+   "stars_min": 3,
+   "mode": "on_foot",
+   "star_look": "flashing"
+  },
+  "steps": [
+   "Keep moving instead of waiting in one spot; dogs can be out.",
+   "Leave the search circle, then change clothes."
+  ],
+  "avoid": "Sitting still in a hiding place.",
+  "sure": false,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "roadblocks",
+  "title": "Roadblocks ahead",
+  "zh": "前方路障",
+  "when": {
+   "stars_min": 3,
+   "mode": "driving",
+   "star_look": "white"
+  },
+  "steps": [
+   "Turn off early into an alley, tunnel or the woods.",
+   "Do not try to punch through; lose their sight instead."
+  ],
+  "avoid": "Ramming the block head-on.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "spike-strips",
+  "title": "Spike strips and ramming",
+  "zh": "破胎钉与冲撞",
+  "when": {
+   "stars_min": 4,
+   "mode": "driving",
+   "event": "chase"
+  },
+  "steps": [
+   "Watch the road for spike strips and steer around them.",
+   "Tyres gone? Get out of sight and take another car."
+  ],
+  "avoid": "Staying in a wrecked car.",
+  "sure": false,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "icon-face",
+  "title": "Red face icon",
+  "zh": "红色脸部图标",
+  "when": {
+   "text": [
+    "face icon",
+    "head icon"
+   ]
+  },
+  "steps": [
+   "Change mask, hat or glasses: hold L1 / LB, then R1 / RB.",
+   "Or get a haircut.",
+   "It must differ from what police saw."
+  ],
+  "avoid": "Taking the item off and putting the same one on.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "icon-outfit",
+  "title": "Red outfit icon",
+  "zh": "红色服装图标",
+  "when": {
+   "text": [
+    "outfit icon",
+    "hanger icon",
+    "clothes icon"
+   ]
+  },
+  "steps": [
+   "Change clothes at your car's trunk, a wardrobe or a changing room.",
+   "No outfit stored? Take clothes from a clothing shop."
+  ],
+  "avoid": "Changing only hat or glasses; that does not clear it.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "icon-car",
+  "title": "Red car icon",
+  "zh": "红色车辆图标",
+  "when": {
+   "text": [
+    "car icon",
+    "vehicle icon"
+   ]
+  },
+  "steps": [
+   "Swap to a different car.",
+   "Or respray at Pay 'n' Spray; it may refuse a tracked car."
+  ],
+  "avoid": "Keeping the same car near police.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "icon-gun",
+  "title": "Red gun icon",
+  "zh": "红色枪支图标",
+  "when": {
+   "text": [
+    "gun icon",
+    "weapon icon"
+   ]
+  },
+  "steps": [
+   "Tap L1 / LB to holster.",
+   "A long gun still shows: put it in the trunk or drop it."
+  ],
+  "avoid": "Walking around with a rifle on your back.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "icon-partner",
+  "title": "Two-people icon",
+  "zh": "红色双人图标",
+  "when": {
+   "text": [
+    "two people icon",
+    "partner icon",
+    "couple icon"
+   ]
+  },
+  "steps": [
+   "Hold D-pad Right and choose Split up.",
+   "Leave in different directions, then regroup later."
+  ],
+  "avoid": "Staying side by side while police look for a couple.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "cop-aims",
+  "title": "Police aiming at you",
+  "zh": "警察持枪瞄准你",
+  "when": {
+   "stars_min": 1,
+   "mode": "on_foot",
+   "text": [
+    "surrender",
+    "freeze",
+    "hands up"
+   ]
+  },
+  "steps": [
+   "To give up, press R1 / RB.",
+   "To talk, hold L2 / LT near police and choose defuse."
+  ],
+  "avoid": "Surrendering with cash on you: busted loses all of it.",
+  "sure": true,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "footage",
+  "title": "Security camera footage",
+  "zh": "监控录像",
+  "when": {
+   "text": [
+    "destroy footage",
+    "footage"
+   ]
+  },
+  "steps": [
+   "Go to the laptop in the shop's back room.",
+   "Press Triangle / Y at DESTROY FOOTAGE before police arrive."
+  ],
+  "avoid": "Trying this on cloud cameras; break those before the crime.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "wasted",
+  "title": "Wasted",
+  "zh": "挂了",
+  "when": {
+   "event": "wasted"
+  },
+  "steps": [
+   "Pocket cash and unowned guns are gone; bank money and owned guns are safe.",
+   "Get your weapons back at a locker or your trunk.",
+   "Heal and restock before trying again."
+  ],
+  "avoid": "Carrying lots of cash next time; use an ATM first.",
+  "sure": true,
+  "from": "01-systems.md > Wasted or Busted"
+ },
+ {
+  "id": "busted",
+  "title": "Busted",
+  "zh": "被捕",
+  "when": {
+   "event": "busted"
+  },
+  "steps": [
+   "Pocket cash and carried bags are lost; the bank account is safe.",
+   "Collect your guns at a weapon locker or your trunk.",
+   "Check the impound lot if your personal car is missing."
+  ],
+  "avoid": "Running errands with cash not banked.",
+  "sure": true,
+  "from": "01-systems.md > Wasted or Busted"
+ },
+ {
+  "id": "wasted-mission",
+  "title": "Died during a mission",
+  "zh": "任务中死亡",
+  "when": {
+   "event": "wasted",
+   "text": [
+    "retry checkpoint",
+    "restart mission"
+   ]
+  },
+  "steps": [
+   "Press Cross / A for Retry Checkpoint.",
+   "Put armour on first: hold L1 / LB, R1 / RB, then Cross / A."
+  ],
+  "avoid": "Pressing Circle / B, which quits the mission.",
+  "sure": true,
+  "from": "01-systems.md > Wasted or Busted"
+ },
+ {
+  "id": "low-health",
+  "title": "Low health",
+  "zh": "生命值低",
+  "when": {
+   "event": "low_health"
+  },
+  "steps": [
+   "Get behind cover: R1 / RB.",
+   "Use Zombix: hold L1 + Square / LB + X; it heals fully."
+  ],
+  "avoid": "Waiting for a full refill; health returns only partly.",
+  "sure": true,
+  "from": "01-systems.md > Combat, health, armour"
+ },
+ {
+  "id": "low-health-no-meds",
+  "title": "Hurt with no healing items",
+  "zh": "受伤且没有药",
+  "when": {
+   "event": "low_health",
+   "mode": "on_foot",
+   "stars_max": 0
+  },
+  "steps": [
+   "Buy Zombix at a grocery store; food and drinks also help.",
+   "Or sleep at home: it refills health and Focus."
+  ],
+  "avoid": "Starting the next fight hurt.",
+  "sure": true,
+  "from": "01-systems.md > Combat, health, armour"
+ },
+ {
+  "id": "shootout",
+  "title": "Shootout basics",
+  "zh": "枪战要点",
+  "when": {
+   "event": "shootout"
+  },
+  "steps": [
+   "Take cover with R1 / RB; aim L2 / LT, fire R2 / RT.",
+   "Press L3+R3 for Focus and hit the marked weak spots.",
+   "Swap guns with Triangle / Y instead of reloading."
+  ],
+  "avoid": "Standing in the open.",
+  "sure": true,
+  "from": "01-systems.md > Combat, health, armour"
+ },
+ {
+  "id": "shootout-police",
+  "title": "Shootout with police",
+  "zh": "与警察交火",
+  "when": {
+   "event": "shootout",
+   "stars_min": 1
+  },
+  "steps": [
+   "Stop firing and leave; killing police raises stars fastest.",
+   "Break line of sight, then leave the circle.",
+   "If you must shoot, aim for arms and legs."
+  ],
+  "avoid": "Killing officers: stars and criminal profile get worse.",
+  "sure": true,
+  "from": "01-systems.md > How stars start"
+ },
+ {
+  "id": "shootout-driving",
+  "title": "Shooting from a car",
+  "zh": "车上射击",
+  "when": {
+   "event": "shootout",
+   "mode": "driving"
+  },
+  "steps": [
+   "L1 / LB draws the gun, R1 / RB fires.",
+   "Shoot the tyres of cars behind.",
+   "Hold Circle / B to duck."
+  ],
+  "avoid": "Stopping to fight.",
+  "sure": true,
+  "from": "01-systems.md > Cars and bikes"
+ },
+ {
+  "id": "no-ammo",
+  "title": "Out of ammo",
+  "zh": "没子弹了",
+  "when": {
+   "event": "out_of_ammo"
+  },
+  "steps": [
+   "Press Triangle / Y to swap to your other gun.",
+   "Hold L1 / LB for the wheel; pick up guns from fallen enemies.",
+   "Buy ammo at Ammu-Nation later."
+  ],
+  "avoid": "Standing in the open while you switch.",
+  "sure": true,
+  "from": "01-systems.md > Combat, health, armour"
+ },
+ {
+  "id": "stealth",
+  "title": "Stealth takedown",
+  "zh": "潜行制服",
+  "when": {
+   "text": [
+    "stealth",
+    "undetected",
+    "sneak"
+   ]
+  },
+  "steps": [
+   "Crouch with Circle / B and come from behind.",
+   "Hold R2 / RT to grab, then tap Square / X.",
+   "Throw a bottle to distract others."
+  ],
+  "avoid": "Firing a gun without a suppressor.",
+  "sure": true,
+  "from": "01-systems.md > Melee and stealth"
+ },
+ {
+  "id": "fist-fight",
+  "title": "Fist fight",
+  "zh": "徒手打斗",
+  "when": {
+   "text": [
+    "dodge",
+    "fistfight",
+    "grapple"
+   ]
+  },
+  "steps": [
+   "Tap Cross / A just before a hit to dodge or counter.",
+   "Square / X hits; hold it for a heavy hit.",
+   "Hold Cross / A to block."
+  ],
+  "avoid": "Mashing punches without dodging.",
+  "sure": true,
+  "from": "01-systems.md > Melee and stealth"
+ },
+ {
+  "id": "profile-cracked",
+  "title": "Criminal profile cracking",
+  "zh": "犯罪档案警告",
+  "when": {
+   "text": [
+    "psycho",
+    "irredeemable",
+    "criminal profile"
+   ]
+  },
+  "steps": [
+   "Stop killing now, above all police and civilians.",
+   "Shoot arms and legs or use takedowns; leave cleanly."
+  ],
+  "avoid": "Ignoring a cracked face: Irredeemable is permanent.",
+  "sure": true,
+  "from": "01-systems.md > Criminal profile"
+ },
+ {
+  "id": "car-damaged",
+  "title": "Car damaged",
+  "zh": "车辆受损",
+  "when": {
+   "event": "car_damaged"
+  },
+  "steps": [
+   "Repair at Pay 'n' Spray; a gas station does small repairs.",
+   "Or phone Joey in Contacts for your personal car."
+  ],
+  "avoid": "Selling it damaged: that cuts the price.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Tracker rules"
+ },
+ {
+  "id": "car-burning",
+  "title": "Car on fire",
+  "zh": "车起火了",
+  "when": {
+   "event": "car_burning"
+  },
+  "steps": [
+   "Get out now: double-tap Triangle / Y to bail out.",
+   "Move well away from the car.",
+   "Personal car lost? Call Joey for a replacement."
+  ],
+  "avoid": "Holding Triangle / Y: that stops the car first.",
+  "sure": false,
+  "from": "01-systems.md > Cars and bikes"
+ },
+ {
+  "id": "car-flipped",
+  "title": "Car overturned",
+  "zh": "翻车",
+  "when": {
+   "event": "crash",
+   "text": [
+    "flip",
+    "overturned"
+   ]
+  },
+  "steps": [
+   "Stand beside the car and hold Square / X to flip it.",
+   "If nothing happens, add the left stick."
+  ],
+  "avoid": "",
+  "sure": false,
+  "from": "01-systems.md > On foot"
+ },
+ {
+  "id": "crash",
+  "title": "After a crash",
+  "zh": "撞车之后",
+  "when": {
+   "event": "crash"
+  },
+  "steps": [
+   "Keep driving if it still moves; reverse with L2 / LT.",
+   "On its roof? Get out, stand beside it, hold Square / X.",
+   "Repair later at Pay 'n' Spray."
+  ],
+  "avoid": "Staying to argue when police are near.",
+  "sure": false,
+  "from": "01-systems.md > On foot"
+ },
+ {
+  "id": "fuel-low",
+  "title": "Fuel low",
+  "zh": "油量不足",
+  "when": {
+   "mode": "driving",
+   "text": [
+    "low fuel",
+    "out of fuel",
+    "fuel low",
+    "refuel"
+   ]
+  },
+  "steps": [
+   "Drive to the nearest gas pump or EV charger icon on the map.",
+   "Empty? Get out and push: left stick forward at the back."
+  ],
+  "avoid": "Starting a chase or robbery with a red fuel icon.",
+  "sure": true,
+  "from": "01-systems.md > HUD and icons"
+ },
+ {
+  "id": "car-locked",
+  "title": "Locked car",
+  "zh": "车门锁住",
+  "when": {
+   "text": [
+    "hotwire",
+    "smash window",
+    "slim jim"
+   ]
+  },
+  "steps": [
+   "Use the Slim Jim, or Square / X to smash the window.",
+   "Hotwire: move both sticks until the two half circles fill."
+  ],
+  "avoid": "Taking it without a WAiNK scan first.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Stealing a vehicle"
+ },
+ {
+  "id": "car-keyless",
+  "title": "Keyless car",
+  "zh": "无钥匙进入车辆",
+  "when": {
+   "text": [
+    "keyless",
+    "clone key",
+    "key cloner"
+   ]
+  },
+  "steps": [
+   "You need the Key Cloner from Clonin' Keys, Chapter 3.",
+   "With it: stand near, press Triangle / Y, choose Clone Key, use right stick."
+  ],
+  "avoid": "Trying to hotwire it without the cloner.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Stealing a vehicle"
+ },
+ {
+  "id": "scan-car",
+  "title": "Scan a car first",
+  "zh": "先扫描车辆",
+  "when": {
+   "text": [
+    "waink"
+   ]
+  },
+  "steps": [
+   "Hold D-pad Up, then press R1 / RB to scan.",
+   "Yellow pin is a standard tracker; red pin is advanced.",
+   "No tracker: sell to Moses or Pay 'n' Spray."
+  ],
+  "avoid": "Stealing advanced-tracker cars too early.",
+  "sure": true,
+  "from": "01-systems.md > HUD and icons"
+ },
+ {
+  "id": "tracker-standard",
+  "title": "Standard tracker",
+  "zh": "普通追踪器",
+  "when": {
+   "text": [
+    "standard tracker"
+   ]
+  },
+  "steps": [
+   "Sell it at Pay 'n' Spray; read the map card for the value.",
+   "Moses refuses any car with a tracker."
+  ],
+  "avoid": "Bringing it to Moses.",
+  "sure": false,
+  "from": "40-weapons-vehicles.md > Tracker rules"
+ },
+ {
+  "id": "tracker-advanced",
+  "title": "Advanced tracker",
+  "zh": "高级追踪器",
+  "when": {
+   "text": [
+    "advanced tracker"
+   ]
+  },
+  "steps": [
+   "Keep moving fast: driving slowly fills the gauge and calls police.",
+   "Sell it to Randy in Balsero, if it is on his list."
+  ],
+  "avoid": "Driving slowly or parking: a full gauge means two stars.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Tracker rules"
+ },
+ {
+  "id": "spray-refuses",
+  "title": "Pay 'n' Spray refuses service",
+  "zh": "喷漆店拒绝服务",
+  "when": {
+   "text": [
+    "won't service any vehicles stolen close by",
+    "stolen close by"
+   ]
+  },
+  "steps": [
+   "Open the map; go outside the blue circle around the theft.",
+   "Drive to the next Pay 'n' Spray outside it."
+  ],
+  "avoid": "Waiting at the same shop.",
+  "sure": true,
+  "from": "20-money-robberies.md > 13. Selling cars"
+ },
+ {
+  "id": "spray",
+  "title": "Pay 'n' Spray",
+  "zh": "喷漆室",
+  "when": {
+   "text": [
+    "pay 'n' spray",
+    "pay n spray",
+    "喷漆室"
+   ]
+  },
+  "steps": [
+   "Repair first, then respray; a new colour clears the car description.",
+   "Pick a colour clearly different from the old one.",
+   "You can also sell a stolen car here."
+  ],
+  "avoid": "Trying to sell more than three cars a day.",
+  "sure": true,
+  "from": "20-money-robberies.md > 13. Selling cars"
+ },
+ {
+  "id": "garage",
+  "title": "Garage",
+  "zh": "车库",
+  "when": {
+   "mode": "map",
+   "text": [
+    "garage",
+    "mitchell auto center",
+    "store n' bolt"
+   ]
+  },
+  "steps": [
+   "Park unregistered cars inside; on the street they can vanish.",
+   "From Chapter 3 you can drop stolen goods here and choose the fence."
+  ],
+  "avoid": "Parking an unowned car at home and expecting it to stay.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Store, call, recover"
+ },
+ {
+  "id": "impound",
+  "title": "Car impounded",
+  "zh": "车辆被扣押",
+  "when": {
+   "text": [
+    "impounded",
+    "impound",
+    "偷回扣押载具"
+   ]
+  },
+  "steps": [
+   "Easy way: pay for delivery in the Scooter Bros app.",
+   "Free way: climb the gate, press the inside button, drive out.",
+   "Free way brings two stars; respray afterwards."
+  ],
+  "avoid": "Ramming the gate: it does not open that way.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Store, call, recover"
+ },
+ {
+  "id": "flying-plane",
+  "title": "Flying a plane",
+  "zh": "驾驶飞机",
+  "when": {
+   "mode": "flying"
+  },
+  "steps": [
+   "Plane: hold R2 / RT, left stick back to climb; L3 is landing gear.",
+   "Square and Circle / X and B steer left and right.",
+   "Descend slowly; L2 / LT slows down."
+  ],
+  "avoid": "Hitting the water or ground hard: the plane explodes.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Aircraft"
+ },
+ {
+  "id": "flying-heli",
+  "title": "Flying a helicopter",
+  "zh": "驾驶直升机",
+  "when": {
+   "mode": "flying",
+   "text": [
+    "helicopter",
+    "maverick",
+    "sea sparrow"
+   ]
+  },
+  "steps": [
+   "R2 / RT goes up, L2 / LT goes down.",
+   "Left stick tilts; Square and Circle / X and B turn."
+  ],
+  "avoid": "Dropping fast near the ground.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Aircraft"
+ },
+ {
+  "id": "flying-wanted",
+  "title": "Wanted while flying",
+  "zh": "飞行中被通缉",
+  "when": {
+   "mode": "flying",
+   "stars_min": 1
+  },
+  "steps": [
+   "Fly low to shake them.",
+   "Then land away from the search area and leave the aircraft."
+  ],
+  "avoid": "Taking a jet: they carry trackers and fighters follow.",
+  "sure": false,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "boat",
+  "title": "Driving a boat",
+  "zh": "驾驶船只",
+  "when": {
+   "mode": "boating"
+  },
+  "steps": [
+   "Stopping to fish or dive? Open the vehicle menu and choose Anchor.",
+   "Use an airboat or boat in Grassrivers; cars bog down there."
+  ],
+  "avoid": "Leaving the boat without an anchor: it drifts.",
+  "sure": true,
+  "from": "21-side-content.md > 6. Catch a Bigger Fish"
+ },
+ {
+  "id": "swimming",
+  "title": "Swimming and diving",
+  "zh": "游泳和潜水",
+  "when": {
+   "text": [
+    "scuba",
+    "dive site"
+   ]
+  },
+  "steps": [
+   "R1 / RB dives, Cross / A surfaces, L3 swims faster.",
+   "Watch the lungs icon: that is your air.",
+   "Sharks swim near dive sites."
+  ],
+  "avoid": "Staying under without scuba gear.",
+  "sure": true,
+  "from": "01-systems.md > Other vehicles, water, air"
+ },
+ {
+  "id": "mission-failed",
+  "title": "Mission failed",
+  "zh": "任务失败",
+  "when": {
+   "event": "mission_failed"
+  },
+  "steps": [
+   "Press Cross / A to Retry Checkpoint.",
+   "If something is broken, use Triangle / Y to Restart Mission.",
+   "Heal and put on armour right away."
+  ],
+  "avoid": "Circle / B quits the mission.",
+  "sure": true,
+  "from": "01-systems.md > Wasted or Busted"
+ },
+ {
+  "id": "mission-passed",
+  "title": "Mission passed",
+  "zh": "任务完成",
+  "when": {
+   "event": "mission_passed"
+  },
+  "steps": [
+   "Bank your cash at an ATM.",
+   "Make a manual save: Pause, Game, Save Game.",
+   "Then open the map's pink storybook list for the next step."
+  ],
+  "avoid": "Quitting through Rest Mode or Quick Resume right after a mission.",
+  "sure": true,
+  "from": "02-patches-bugs.md > Prevention"
+ },
+ {
+  "id": "no-next-mission",
+  "title": "No next mission showing",
+  "zh": "没有下一个任务",
+  "when": {
+   "mode": "map",
+   "text": [
+    "index",
+    "story"
+   ]
+  },
+  "steps": [
+   "Finish every open pink step in Index > Story.",
+   "Read texts and Reminders on both phones.",
+   "Play the other character alone outdoors, then sleep one or two days."
+  ],
+  "avoid": "Waiting for a call as the wrong character.",
+  "sure": true,
+  "from": "02-patches-bugs.md > If a mission or call doesn't come"
+ },
+ {
+  "id": "retry-checkpoint-stuck",
+  "title": "Mission seems stuck",
+  "zh": "任务卡住了",
+  "when": {
+   "text": [
+    "mission stuck",
+    "retry checkpoint"
+   ]
+  },
+  "steps": [
+   "Hold D-pad Down for the objective; use Focus to find what is missing.",
+   "Still stuck: Pause, Retry Checkpoint, then Restart Mission.",
+   "Last: close the game fully and reload."
+  ],
+  "avoid": "Overwriting your only save while stuck.",
+  "sure": true,
+  "from": "10-missions-ch1-2.md > Read first"
+ },
+ {
+  "id": "ponr-tourist-trap",
+  "title": "Tourist Trap: point of no return",
+  "zh": "游客陷阱：不可回头",
+  "when": {
+   "text": [
+    "tourist trap",
+    "take up mattia's offer",
+    "游客陷阱"
+   ]
+  },
+  "steps": [
+   "Put $5,000 in Family Savings; cash and checking money will be gone.",
+   "Spend the rest on guns, armour and clothes.",
+   "Make a manual save in a new slot."
+  ],
+  "avoid": "Starting with Shirley's jobs still open.",
+  "sure": true,
+  "from": "10-missions-ch1-2.md > CHAPTER 1 POINT OF NO RETURN: before Tourist Trap"
+ },
+ {
+  "id": "ponr-checking-out",
+  "title": "Checking Out: point of no return",
+  "zh": "退房：不可回头",
+  "when": {
+   "text": [
+    "checking out",
+    "move to vice city",
+    "退房"
+   ]
+  },
+  "steps": [
+   "Make a manual save in a new slot first.",
+   "Empty your cars' trunks and loot the motel; you lose it.",
+   "It starts at the bathroom door in your room."
+  ],
+  "avoid": "Touching the door before you are ready.",
+  "sure": true,
+  "from": "10-missions-ch1-2.md > 38. Checking Out"
+ },
+ {
+  "id": "ponr-cartel-heist",
+  "title": "The Cartel Heist: point of no return",
+  "zh": "大劫案：不可回头",
+  "when": {
+   "text": [
+    "the cartel heist",
+    "cartel heist"
+   ]
+  },
+  "steps": [
+   "Save in a separate slot; buy armour and ammo.",
+   "Finish Race Against Yago, the flat's laptop and Safe Word practice.",
+   "Install the 8 December update first."
+  ],
+  "avoid": "Going in without practising the safe.",
+  "sure": true,
+  "from": "11-missions-ch3.md > 62. The Cartel Heist"
+ },
+ {
+  "id": "ponr-sunset",
+  "title": "Sunset: point of no return",
+  "zh": "日落：不可回头",
+  "when": {
+   "text": [
+    "sunset",
+    "stop by the front desk"
+   ]
+  },
+  "steps": [
+   "Save manually now; there is no free roam for a while.",
+   "Finish side jobs and stock up on armour and ammo.",
+   "Collect what you need from the Y Hotel."
+  ],
+  "avoid": "Starting it just to look.",
+  "sure": true,
+  "from": "12-missions-ch4-5.md > 86. Sunset"
+ },
+ {
+  "id": "ponr-protective-custody",
+  "title": "Protective Custody: final point of no return",
+  "zh": "保护性拘留：最终不可回头",
+  "when": {
+   "text": [
+    "protective custody",
+    "meet abe",
+    "meet with abe",
+    "postpone"
+   ]
+  },
+  "steps": [
+   "Choose Postpone if you are not ready; it is free.",
+   "Save in its own slot; both last missions run back to back.",
+   "Bring armour, Zombix and ammo."
+  ],
+  "avoid": "Pressing Proceed with things left to do.",
+  "sure": true,
+  "from": "12-missions-ch4-5.md > 93. Protective Custody"
+ },
+ {
+  "id": "abe-fee",
+  "title": "Pay Abe's Fee",
+  "zh": "支付亚伯律师费",
+  "when": {
+   "text": [
+    "pay abe's fee",
+    "lucretia law group"
+   ]
+  },
+  "steps": [
+   "Open BuckMe and send it to Lucretia Law Group; there is no marker.",
+   "It is $75,000 in Chapter 4, $150,000 in Chapter 5."
+  ],
+  "avoid": "Skipping it: the story stops without this payment.",
+  "sure": true,
+  "from": "12-missions-ch4-5.md > Step: Pay Abe's Fee ($75,000)"
+ },
+ {
+  "id": "character-locked",
+  "title": "Character locked or greyed out",
+  "zh": "角色被锁定",
+  "when": {
+   "text": [
+    "greyed out",
+    "character locked"
+   ]
+  },
+  "steps": [
+   "The story is forcing one character; finish this step or mission first.",
+   "Free switching opens in Chapter 2: hold D-pad Right, then R1 / RB."
+  ],
+  "avoid": "Restarting the game before finishing the current mission.",
+  "sure": true,
+  "from": "01-systems.md > Switching Jason and Lucia"
+ },
+ {
+  "id": "icon-locked",
+  "title": "Lock on a map icon",
+  "zh": "地图图标上锁",
+  "when": {
+   "mode": "map",
+   "text": [
+    "lock icon",
+    "locked",
+    "not available"
+   ]
+  },
+  "steps": [
+   "Switch character; it is often the wrong one.",
+   "Otherwise sleep and come back; the person is not there now.",
+   "Go alone if the job is solo."
+  ],
+  "avoid": "Waiting at the door.",
+  "sure": true,
+  "from": "21-side-content.md > 1. How side missions work"
+ },
+ {
+  "id": "icon-hourglass",
+  "title": "Hourglass: limited time",
+  "zh": "沙漏图标：限时",
+  "when": {
+   "mode": "map",
+   "text": [
+    "hourglass",
+    "limited time",
+    "time-limited"
+   ]
+  },
+  "steps": [
+   "Do this one soon; it can disappear.",
+   "No trophy or 100% depends on missing it, so do not panic."
+  ],
+  "avoid": "Sleeping several days first.",
+  "sure": true,
+  "from": "21-side-content.md > 1. How side missions work"
+ },
+ {
+  "id": "solo-only",
+  "title": "Partner must leave",
+  "zh": "需要独自前往",
+  "when": {
+   "text": [
+    "go alone",
+    "come alone",
+    "lose your partner"
+   ]
+  },
+  "steps": [
+   "Hold D-pad Right and choose Split up.",
+   "Then return to the marker alone."
+  ],
+  "avoid": "Bringing your partner to a solo job.",
+  "sure": true,
+  "from": "21-side-content.md > 1. How side missions work"
+ },
+ {
+  "id": "gang-op-card",
+  "title": "Gang operation card",
+  "zh": "帮派行动",
+  "when": {
+   "mode": "map",
+   "text": [
+    "key valuables",
+    "illegal operations",
+    "robbery opportunity",
+    "帮派行动"
+   ]
+  },
+  "steps": [
+   "Optional raid: check security and the key valuables shown.",
+   "Bring armour, a suppressed pistol and sticky bombs.",
+   "It counts only when you take every key valuable."
+  ],
+  "avoid": "Leaving after killing everyone without the marked items.",
+  "sure": true,
+  "from": "22-gang-operations.md > 1. What is this spot?"
+ },
+ {
+  "id": "gang-op-hidden",
+  "title": "Hidden gang spot",
+  "zh": "未知帮派据点",
+  "when": {
+   "mode": "map",
+   "text": [
+    "robbery opportunity"
+   ]
+  },
+  "steps": [
+   "Walk onto the property to reveal its name and card.",
+   "Scout with binoculars or L3+R3 Focus before going in."
+  ],
+  "avoid": "Walking in through the front gate.",
+  "sure": true,
+  "from": "22-gang-operations.md > 1. What is this spot?"
+ },
+ {
+  "id": "gang-op-active",
+  "title": "Inside a gang operation",
+  "zh": "帮派据点行动中",
+  "when": {
+   "mode": "on_foot",
+   "text": [
+    "key valuable",
+    "key valuables"
+   ]
+  },
+  "steps": [
+   "Take single guards from behind first; use the side way in.",
+   "Grab gun case, watch and safe before drugs and cash.",
+   "Take a marked car last and drive out."
+  ],
+  "avoid": "Lingering after a loud fight: reinforcements or police may come.",
+  "sure": true,
+  "from": "22-gang-operations.md > How do I do it?"
+ },
+ {
+  "id": "gang-op-disbanded",
+  "title": "Gang temporarily disbanded",
+  "zh": "帮派暂时解散",
+  "when": {
+   "text": [
+    "gang temporarily disbanded",
+    "temporarily disbanded",
+    "帮派暂时解散"
+   ]
+  },
+  "steps": [
+   "Nothing to loot now; go somewhere else.",
+   "Come back when security and take show on the card again."
+  ],
+  "avoid": "Waiting there: the game shows no timer.",
+  "sure": true,
+  "from": "22-gang-operations.md > Does it come back?"
+ },
+ {
+  "id": "gang-op-done",
+  "title": "All key valuables found",
+  "zh": "贵重物品已全部找到",
+  "when": {
+   "text": [
+    "all key valuables found"
+   ]
+  },
+  "steps": [
+   "This place is complete; leave and lose any police.",
+   "Sell the drugs to a fence; Tyrone pays best for narcotics."
+  ],
+  "avoid": "Driving around with the bags.",
+  "sure": true,
+  "from": "22-gang-operations.md > What is a key valuable?"
+ },
+ {
+  "id": "gang-ambush",
+  "title": "Gang ambush on the road",
+  "zh": "帮派伏击",
+  "when": {
+   "event": "shootout",
+   "mode": "driving",
+   "stars_max": 0
+  },
+  "steps": [
+   "Drive round the block and do not stop.",
+   "Shoot back with R1 / RB only if you cannot pass."
+  ],
+  "avoid": "Getting out to fight at the roadblock.",
+  "sure": true,
+  "from": "21-side-content.md > 13. Gangs"
+ },
+ {
+  "id": "op-leonida-carrier",
+  "title": "Leonida Carrier Warehouse",
+  "zh": "雷奥奈达物流仓库",
+  "when": {
+   "text": [
+    "leonida carrier warehouse",
+    "雷奥奈达物流仓库"
+   ]
+  },
+  "steps": [
+   "Go round the back: ladder to the roof, drop through the hatch.",
+   "Office safe code 9256; watch on the next room's laptop desk.",
+   "GRX 556 rifle in the weapons room; take the Kamacho last."
+  ],
+  "avoid": "Blowing the safe: it alerts guards and police.",
+  "sure": true,
+  "from": "22-gang-operations.md > Leonida Carrier Warehouse"
+ },
+ {
+  "id": "op-saber-yard",
+  "title": "Saber Shipping Yard",
+  "zh": "军刀货运场",
+  "when": {
+   "text": [
+    "saber shipping yard",
+    "军刀货运场"
+   ]
+  },
+  "steps": [
+   "Come from the water and climb up at the dock side.",
+   "Office safe code 8046; Guardian ES18 on the warehouse workbench.",
+   "Open the main gate, then drive out in the red Chino."
+  ],
+  "avoid": "Using 9256 here: that is another place.",
+  "sure": true,
+  "from": "22-gang-operations.md > Saber Shipping Yard"
+ },
+ {
+  "id": "op-saber-facility",
+  "title": "Saber Shipping Facility",
+  "zh": "军刀货运中心",
+  "when": {
+   "text": [
+    "saber shipping facility",
+    "军刀货运中心"
+   ]
+  },
+  "steps": [
+   "Climb the south containers, ride the yellow lift to the roof door.",
+   "Office safe code 1122; the watch is there too.",
+   "Take the VF5 from the upstairs waiting room."
+  ],
+  "avoid": "The main gate and processing floor: most guards are there.",
+  "sure": true,
+  "from": "22-gang-operations.md > Saber Shipping Facility"
+ },
+ {
+  "id": "op-casa-guardia",
+  "title": "Casa Guardia",
+  "zh": "瓜迪亚之家",
+  "when": {
+   "text": [
+    "casa guardia",
+    "瓜迪亚之家"
+   ]
+  },
+  "steps": [
+   "Red dumpster by the side gate, over the wall, ladder to roof.",
+   "Safe code 1965; also take the watch and FRA rifle.",
+   "Open the gate by button, leave in the Schafter."
+  ],
+  "avoid": "Entering through the courtyard full of gunmen.",
+  "sure": false,
+  "from": "22-gang-operations.md > Casa Guardia"
+ },
+ {
+  "id": "op-sneaker",
+  "title": "Illegal Sneaker Trade: two safes",
+  "zh": "非法球鞋交易：两个保险箱",
+  "when": {
+   "text": [
+    "illegal sneaker trade",
+    "drip drops"
+   ]
+  },
+  "steps": [
+   "First safe: Drip Drops back room from the alley, Break Open.",
+   "Second: flats across the alley, upper walkway, Room 12, code 4124."
+  ],
+  "avoid": "Leaving after only one safe.",
+  "sure": true,
+  "from": "22-gang-operations.md > Illegal Sneaker Trade"
+ },
+ {
+  "id": "op-chatfield",
+  "title": "Chatfield Storage & Logistics",
+  "zh": "查菲尔德仓储物流",
+  "when": {
+   "text": [
+    "chatfield storage",
+    "查菲尔德仓储物流"
+   ]
+  },
+  "steps": [
+   "Climb the fence and containers; the office upstairs needs the Snap Gun.",
+   "Safe code 5800; suppressed ES9 is on the desk.",
+   "Open the gate, then take the purple Emerus."
+  ],
+  "avoid": "Walking in on the shotgun guard inside the office.",
+  "sure": true,
+  "from": "22-gang-operations.md > Chatfield Storage & Logistics"
+ },
+ {
+  "id": "op-kingpin",
+  "title": "Kingpin Bowling",
+  "zh": "王牌保龄球",
+  "when": {
+   "text": [
+    "kingpin bowling",
+    "洗劫王牌保龄球"
+   ]
+  },
+  "steps": [
+   "Safe behind the back counter: 0300.",
+   "Shotgun on the north-east pool table; watch left of the lanes.",
+   "Have a car ready: two stars when you leave."
+  ],
+  "avoid": "Leaving without all three items.",
+  "sure": true,
+  "from": "22-gang-operations.md > Kingpin Bowling"
+ },
+ {
+  "id": "op-cascara",
+  "title": "La Cascara Motel",
+  "zh": "拉卡斯卡拉汽车旅馆",
+  "when": {
+   "text": [
+    "la cascara motel",
+    "拉卡斯卡拉汽车旅馆"
+   ]
+  },
+  "steps": [
+   "Use a side stairwell and clear floor by floor.",
+   "Top-floor safe code 6969; the SMG is in the room after it.",
+   "Clear the front lot, then take the red Dominator."
+  ],
+  "avoid": "Touching the car first: the guards turn hostile.",
+  "sure": true,
+  "from": "22-gang-operations.md > La Cascara Motel"
+ },
+ {
+  "id": "op-brooks",
+  "title": "Brooks Boatworks",
+  "zh": "布鲁克斯船厂",
+  "when": {
+   "text": [
+    "brooks boatworks",
+    "布鲁克斯船厂"
+   ]
+  },
+  "steps": [
+   "Enter by the hole in the eastern fence.",
+   "Upstairs safe 6823; rifle in the whiteboard room.",
+   "Second safe in the green wooden building needs no code."
+  ],
+  "avoid": "Being seen once: the whole yard comes.",
+  "sure": true,
+  "from": "22-gang-operations.md > Brooks Boatworks"
+ },
+ {
+  "id": "op-sunrise",
+  "title": "Sunrise RV Park",
+  "zh": "日出房车营地",
+  "when": {
+   "text": [
+    "sunrise rv park",
+    "日出房车营地"
+   ]
+  },
+  "steps": [
+   "Come by boat from the south, straight to the dock warehouse.",
+   "Warehouse safe 6769; the second safe needs no code.",
+   "Akulus revolver is on the bed in the orange-white RV."
+  ],
+  "avoid": "The front gate: the whole camp is in your way.",
+  "sure": true,
+  "from": "22-gang-operations.md > Sunrise RV Park"
+ },
+ {
+  "id": "op-manatee",
+  "title": "Manatee Motel",
+  "zh": "海牛汽车旅馆",
+  "when": {
+   "text": [
+    "manatee motel"
+   ]
+  },
+  "steps": [
+   "Shoot the loose tiger from a distance first.",
+   "Safe at the back of the tiger's room, no code.",
+   "Sniper rifle in the room next door; then leave quickly."
+  ],
+  "avoid": "Staying: Kingfishers arrive, then police.",
+  "sure": true,
+  "from": "22-gang-operations.md > Manatee Motel"
+ },
+ {
+  "id": "op-m7",
+  "title": "M7 Compound",
+  "zh": "M7据点",
+  "when": {
+   "text": [
+    "m7 compound",
+    "nova auto junkyard"
+   ]
+  },
+  "steps": [
+   "Climb the wall where the barbed wire is broken.",
+   "Safe 7777, low concrete building near the yellow school bus.",
+   "Gold KZ-59 by the blue container; lowrider next door."
+  ],
+  "avoid": "Gunfire: it brings police fast here.",
+  "sure": true,
+  "from": "22-gang-operations.md > M7 Compound (Nova Auto Junkyard)"
+ },
+ {
+  "id": "op-watson",
+  "title": "Watson Bay Safehouse",
+  "zh": "沃森湾安全屋",
+  "when": {
+   "text": [
+    "watson bay safehouse"
+   ]
+  },
+  "steps": [
+   "Go along the shore, over the western fence at the blue tarp.",
+   "Take the outdoor stairs; safe under the kitchen microwave: 1819.",
+   "Rifle, watch, then the Kamacho last."
+  ],
+  "avoid": "Trying the locked ground floor.",
+  "sure": true,
+  "from": "22-gang-operations.md > Watson Bay Safehouse"
+ },
+ {
+  "id": "op-carter",
+  "title": "Carter Mining Boathouse",
+  "zh": "卡特矿业船屋",
+  "when": {
+   "text": [
+    "carter mining"
+   ]
+  },
+  "steps": [
+   "Code differs every game: read the sticky note near the main entrance.",
+   "Get in over the roof: ladder behind the dumpster on the left.",
+   "Expect more gunmen and two stars."
+  ],
+  "avoid": "Using a safe code from the internet.",
+  "sure": true,
+  "from": "22-gang-operations.md > Carter Mining Boathouse"
+ },
+ {
+  "id": "op-mill",
+  "title": "Mill Station Radar Base",
+  "zh": "米尔站雷达基地",
+  "when": {
+   "text": [
+    "mill station"
+   ]
+  },
+  "steps": [
+   "Broken fence south of the main entrance, then ladder and roof.",
+   "Shotgun in storage; safe next door needs no code.",
+   "Take the Experimental Drug near the east exit: more maximum health."
+  ],
+  "avoid": "Leaving without the Experimental Drug.",
+  "sure": false,
+  "from": "22-gang-operations.md > Mill Station Radar Base"
+ },
+ {
+  "id": "stickup",
+  "title": "Store robbery",
+  "zh": "抢劫商店",
+  "when": {
+   "event": "robbery"
+  },
+  "steps": [
+   "Mask on, aim at the cashier with L2 / LT.",
+   "If they stall, press Square / X to threaten.",
+   "Empty register and back-room safe, then leave before police."
+  ],
+  "avoid": "Killing the clerk: it pays nothing extra.",
+  "sure": true,
+  "from": "20-money-robberies.md > 4. Stick-ups: convenience, liquor, fast food"
+ },
+ {
+  "id": "robbery-wanted",
+  "title": "Leaving a robbery with stars",
+  "zh": "抢完被通缉",
+  "when": {
+   "event": "robbery",
+   "stars_min": 1
+  },
+  "steps": [
+   "Leave now; a motorcycle beats a car in Vice City traffic.",
+   "Change vehicle under cover, take the mask off, change clothes.",
+   "Then fence the bags."
+  ],
+  "avoid": "Going back for the last few dollars.",
+  "sure": true,
+  "from": "20-money-robberies.md > 3. Robberies: general"
+ },
+ {
+  "id": "smash-grab",
+  "title": "Smash 'n' Grab",
+  "zh": "砸抢",
+  "when": {
+   "text": [
+    "smash 'n' grab",
+    "smash n grab",
+    "smash 'n' grabs",
+    "砸抢"
+   ]
+  },
+  "steps": [
+   "Mask on; with the Snap Gun use the back door, disarm the alarm.",
+   "Smash the cases, then loot the back-room safe.",
+   "Sell jewellery to Yasmani."
+  ],
+  "avoid": "Skipping the safe: the shop then does not count.",
+  "sure": true,
+  "from": "20-money-robberies.md > 5. Smash 'n' Grabs"
+ },
+ {
+  "id": "currently-closed",
+  "title": "Currently closed",
+  "zh": "暂停营业",
+  "when": {
+   "text": [
+    "currently closed"
+   ]
+  },
+  "steps": [
+   "Sleep, then come back in daytime without stars.",
+   "If you robbed it, it needs a day or more."
+  ],
+  "avoid": "Robbing shops you still need, like the hair salon.",
+  "sure": false,
+  "from": "20-money-robberies.md > Cooldowns"
+ },
+ {
+  "id": "atm-tow",
+  "title": "Robbing an ATM",
+  "zh": "拖走ATM",
+  "when": {
+   "text": [
+    "tow the atm",
+    "winch"
+   ]
+  },
+  "steps": [
+   "Back up to the ATM, hook it, drive to tear it out.",
+   "Drag it until it breaks, or use a sticky bomb.",
+   "Shoot the four trays open and take the bills."
+  ],
+  "avoid": "Doing it without a winch vehicle.",
+  "sure": true,
+  "from": "20-money-robberies.md > 6. ATMs"
+ },
+ {
+  "id": "atm-deposit",
+  "title": "Deposit your cash",
+  "zh": "存入现金",
+  "when": {
+   "text": [
+    "deposit",
+    "atm finder",
+    "把钱存进元交"
+   ]
+  },
+  "steps": [
+   "Deposit pocket cash at any ATM now.",
+   "Find one with ATM Finder in the BuckMe app."
+  ],
+  "avoid": "Keeping cash on you: wasted or busted loses all of it.",
+  "sure": true,
+  "from": "01-systems.md > Money"
+ },
+ {
+  "id": "payday",
+  "title": "Payday loan robbery",
+  "zh": "发薪日贷款",
+  "when": {
+   "text": [
+    "payday loan",
+    "payday loans",
+    "quick buck",
+    "payline loans",
+    "cash flow",
+    "发薪日贷款"
+   ]
+  },
+  "steps": [
+   "Bring sticky bombs, a mask and your partner.",
+   "Small safe: screwdriver. Keypad door: explosives, which set off the alarm."
+  ],
+  "avoid": "Going without the Dye Pack Jammer from Credit Check.",
+  "sure": true,
+  "from": "20-money-robberies.md > 7. Payday loans"
+ },
+ {
+  "id": "bank",
+  "title": "Small bank robbery",
+  "zh": "抢劫小银行",
+  "when": {
+   "event": "robbery",
+   "text": [
+    "fleeca",
+    "lombank",
+    "shorefront",
+    "gibson brothers",
+    "druthers"
+   ]
+  },
+  "steps": [
+   "Threaten the guards first; watch clerks, they press the alarm.",
+   "Empty the counter drawers, then ask a teller for the code.",
+   "Need Credit Check done and a Dye Pack Jammer."
+  ],
+  "avoid": "Leaving the safe: the bank then does not count.",
+  "sure": true,
+  "from": "20-money-robberies.md > 8. Small banks (14) — from Credit Check"
+ },
+ {
+  "id": "bank-vault",
+  "title": "Bank vault",
+  "zh": "银行金库",
+  "when": {
+   "text": [
+    "that's where the money is",
+    "tail the security van",
+    "wait at the cafe"
+   ]
+  },
+  "steps": [
+   "Follow the security van at a distance to the bank.",
+   "After the case goes in, plant a sticky bomb on the keypad door.",
+   "Take the cart, deposit boxes and drawers."
+  ],
+  "avoid": "Following too close: it spooks the driver.",
+  "sure": true,
+  "from": "20-money-robberies.md > 9. Bank vaults (8) — late Ch.4"
+ },
+ {
+  "id": "dye-pack",
+  "title": "Dye pack burst",
+  "zh": "染料包爆开",
+  "when": {
+   "text": [
+    "dye pack",
+    "染料包"
+   ]
+  },
+  "steps": [
+   "Shower and change clothes; the dye makes people suspicious.",
+   "Next time carry the Dye Pack Jammer from Credit Check."
+  ],
+  "avoid": "Walking past people while covered in dye.",
+  "sure": true,
+  "from": "01-systems.md > Getting away"
+ },
+ {
+  "id": "safe-keypad",
+  "title": "Safe with a keypad",
+  "zh": "密码保险箱",
+  "when": {
+   "text": [
+    "enter code",
+    "keypad",
+    "enter the code"
+   ]
+  },
+  "steps": [
+   "Look nearby for the code: note, laptop, wall map or computer.",
+   "No code? Plant a sticky bomb, step back, detonate with D-pad Right."
+  ],
+  "avoid": "Forgetting that a bomb brings guards and police.",
+  "sure": true,
+  "from": "22-gang-operations.md > How do I do it?"
+ },
+ {
+  "id": "safe-no-keypad",
+  "title": "Safe without a keypad",
+  "zh": "无密码保险箱",
+  "when": {
+   "text": [
+    "break open"
+   ]
+  },
+  "steps": [
+   "Choose Break Open: turn the right stick slowly until it catches.",
+   "Then hold it there."
+  ],
+  "avoid": "Wasting a sticky bomb: it is loud.",
+  "sure": true,
+  "from": "22-gang-operations.md > How do I do it?"
+ },
+ {
+  "id": "fence",
+  "title": "Selling stolen goods",
+  "zh": "销赃",
+  "when": {
+   "text": [
+    "fence",
+    "fence goods",
+    "stash bag",
+    "销赃人"
+   ]
+  },
+  "steps": [
+   "Drugs go to Tyrone in La Perle; jewellery and marked bills to Yasmani.",
+   "In Chapter 2, Dunk in Port Gellhorn buys anything, low prices.",
+   "Sell before you do anything risky."
+  ],
+  "avoid": "Driving around with stash bags: death or arrest loses them.",
+  "sure": true,
+  "from": "20-money-robberies.md > 12. Selling loot (fences"
+ },
+ {
+  "id": "ammunation",
+  "title": "Ammu-Nation",
+  "zh": "枪店",
+  "when": {
+   "mode": "shop",
+   "text": [
+    "ammu-nation",
+    "chuck's tackle",
+    "phil's"
+   ]
+  },
+  "steps": [
+   "Buy body armour first, then sticky bombs before any safe job.",
+   "Mods: hold L2 / LT on the clerk, choose Weapons & Mods."
+  ],
+  "avoid": "Wondering why a gun is missing: stock differs per store.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Buying and modding"
+ },
+ {
+  "id": "grocery",
+  "title": "Grocery store",
+  "zh": "便利店购物",
+  "when": {
+   "mode": "shop",
+   "text": [
+    "zombix",
+    "grocery",
+    "24/7",
+    "247"
+   ]
+  },
+  "steps": [
+   "Stock up on Zombix; it heals fully.",
+   "Buy coffee or tea to refill Focus."
+  ],
+  "avoid": "Paying with cash you need: big prices come from BuckMe.",
+  "sure": true,
+  "from": "01-systems.md > Combat, health, armour"
+ },
+ {
+  "id": "clothes-shop",
+  "title": "Clothing shop",
+  "zh": "服装店",
+  "when": {
+   "mode": "shop",
+   "text": [
+    "changing room",
+    "outfit",
+    "wardrobe"
+   ]
+  },
+  "steps": [
+   "Store up to five outfits in your car's trunk for quick changes.",
+   "New clothes clear the red outfit icon."
+  ],
+  "avoid": "Losing found accessories: save them in the wardrobe.",
+  "sure": true,
+  "from": "01-systems.md > Clearing the red icons"
+ },
+ {
+  "id": "gym",
+  "title": "Gym workout",
+  "zh": "健身",
+  "when": {
+   "text": [
+    "gym",
+    "workout",
+    "dynamix fitness"
+   ]
+  },
+  "steps": [
+   "Keep going until the game confirms the workout.",
+   "Then eat protein and sleep.",
+   "The Fitness app shows your workout window."
+  ],
+  "avoid": "Leaving before it is confirmed.",
+  "sure": true,
+  "from": "01-systems.md > Fitness and skills"
+ },
+ {
+  "id": "missed-call",
+  "title": "Missed call",
+  "zh": "未接来电",
+  "when": {
+   "mode": "phone",
+   "text": [
+    "missed call",
+    "reminders"
+   ]
+  },
+  "steps": [
+   "Open Reminders with Square / X on the phone's home screen.",
+   "Call back, and check the other character's phone too."
+  ],
+  "avoid": "Ignoring calls: it hurts the relationship and can block jobs.",
+  "sure": true,
+  "from": "01-systems.md > HUD and icons"
+ },
+ {
+  "id": "phone-call",
+  "title": "Incoming call",
+  "zh": "来电",
+  "when": {
+   "mode": "phone",
+   "text": [
+    "incoming call",
+    "is calling"
+   ]
+  },
+  "steps": [
+   "Answer it; many missions only open by phone.",
+   "Busy? Circle / B rejects; look in Reminders later."
+  ],
+  "avoid": "Ignoring your partner's calls for long.",
+  "sure": true,
+  "from": "01-systems.md > On foot"
+ },
+ {
+  "id": "unread-texts",
+  "title": "Unread messages",
+  "zh": "未读短信",
+  "when": {
+   "mode": "phone",
+   "text": [
+    "whatup"
+   ]
+  },
+  "steps": [
+   "Read and answer every text; unread ones can hold back new jobs.",
+   "Check the other character's phone as well."
+  ],
+  "avoid": "",
+  "sure": true,
+  "from": "01-systems.md > Phone apps"
+ },
+ {
+  "id": "save-grey",
+  "title": "Save Game is grey",
+  "zh": "无法存档",
+  "when": {
+   "mode": "menu",
+   "text": [
+    "save game"
+   ]
+  },
+  "steps": [
+   "Greyed out? Finish the active mission or errand and lose the stars.",
+   "Then Pause, Game, Save Game; use a new slot."
+  ],
+  "avoid": "Thinking it is a bug; cheats also block saving.",
+  "sure": true,
+  "from": "01-systems.md > Saving"
+ },
+ {
+  "id": "autosave-fail",
+  "title": "Unable to autosave",
+  "zh": "无法自动存档",
+  "when": {
+   "text": [
+    "unable to autosave",
+    "autosave failed"
+   ]
+  },
+  "steps": [
+   "Make a manual save now: Pause, Game, Save Game.",
+   "Update the game; the autosave was improved on 8 December."
+  ],
+  "avoid": "Relying on the single autosave.",
+  "sure": true,
+  "from": "02-patches-bugs.md > Title updates"
+ },
+ {
+  "id": "family-savings",
+  "title": "Family Savings is one-way",
+  "zh": "家庭储蓄不可取回",
+  "when": {
+   "text": [
+    "family savings",
+    "buck yourself",
+    "cannot be undone",
+    "储蓄未来"
+   ]
+  },
+  "steps": [
+   "Money put here can never be taken out again.",
+   "In Chapter 1, fill it to $5,000 before Tourist Trap."
+  ],
+  "avoid": "Putting in cash you need for a story payment.",
+  "sure": true,
+  "from": "20-money-robberies.md > Family Savings"
+ },
+ {
+  "id": "insufficient-funds",
+  "title": "Insufficient funds",
+  "zh": "余额不足",
+  "when": {
+   "text": [
+    "insufficient funds"
+   ]
+  },
+  "steps": [
+   "Your BuckMe balance is too low; deposit cash at an ATM.",
+   "Purchases above about $1,000 need BuckMe, not cash."
+  ],
+  "avoid": "",
+  "sure": true,
+  "from": "01-systems.md > Fast travel and time"
+ },
+ {
+  "id": "pending-money",
+  "title": "Pay is pending",
+  "zh": "收入待入账",
+  "when": {
+   "text": [
+    "pending"
+   ]
+  },
+  "steps": [
+   "Your checking account is at its limit; the money is not lost.",
+   "It pays out after the story raises the limit."
+  ],
+  "avoid": "Farming more while the account is full.",
+  "sure": false,
+  "from": "20-money-robberies.md > Checking limit"
+ },
+ {
+  "id": "cheats",
+  "title": "Cheats warning",
+  "zh": "作弊码提醒",
+  "when": {
+   "mode": "menu",
+   "text": [
+    "cheats"
+   ]
+  },
+  "steps": [
+   "Save manually before using any cheat.",
+   "Cheats switch off saving and trophies for this session."
+  ],
+  "avoid": "Playing on for hours: progress after the cheat is lost.",
+  "sure": true,
+  "from": "01-systems.md > Cheats"
+ },
+ {
+  "id": "gator",
+  "title": "Alligator or crocodile",
+  "zh": "鳄鱼",
+  "when": {
+   "text": [
+    "alligator",
+    "crocodile"
+   ]
+  },
+  "steps": [
+   "It attacks on sight: back away from the water.",
+   "Aim for the head or heart; the SM-69 works best."
+  ],
+  "avoid": "Wading in swamp water.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Dangerous animals"
+ },
+ {
+  "id": "big-animals",
+  "title": "Bear, boar or panther",
+  "zh": "熊、野猪或美洲豹",
+  "when": {
+   "text": [
+    "black bear",
+    "wild boar",
+    "panther"
+   ]
+  },
+  "steps": [
+   "It attacks on sight: keep distance or get in your car.",
+   "Shoot head or heart; use Focus with L3+R3."
+  ],
+  "avoid": "Fighting it with fists.",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Dangerous animals"
+ },
+ {
+  "id": "sharks",
+  "title": "Sharks near divers",
+  "zh": "鲨鱼",
+  "when": {
+   "text": [
+    "shark"
+   ]
+  },
+  "steps": [
+   "Swim back to the boat: Cross / A surfaces, L3 is faster.",
+   "The speargun needs two or three hits."
+  ],
+  "avoid": "",
+  "sure": true,
+  "from": "40-weapons-vehicles.md > Dangerous animals"
+ },
+ {
+  "id": "new-area",
+  "title": "New area",
+  "zh": "进入新区域",
+  "when": {
+   "event": "new_area"
+  },
+  "steps": [
+   "Drive through; just entering a map segment clears its fog.",
+   "Open the map afterwards: shops get their icons."
+  ],
+  "avoid": "",
+  "sure": true,
+  "from": "30-map-collectibles.md > Using the map"
+ },
+ {
+  "id": "black-screen",
+  "title": "Black screen",
+  "zh": "黑屏",
+  "when": {
+   "text": [
+    "black screen"
+   ]
+  },
+  "steps": [
+   "Close the game completely, not Rest Mode or Quick Resume, and reopen.",
+   "Install the newest update; black screens were fixed on 30 November."
+  ],
+  "avoid": "Saving over your only good slot afterwards.",
+  "sure": true,
+  "from": "02-patches-bugs.md > 01.003.000 (30 Nov)"
+ },
+ {
+  "id": "ce-108255",
+  "title": "PS5 error CE-108255-1",
+  "zh": "PS5错误CE-108255-1",
+  "when": {
+   "text": [
+    "ce-108255"
+   ]
+  },
+  "steps": [
+   "Update the game, free some storage and try again.",
+   "Save every 30 minutes until it is fixed.",
+   "Most confirmed workaround: cloud streaming with PS Plus Premium."
+  ],
+  "avoid": "Expecting a full fix; there is none yet.",
+  "sure": false,
+  "from": "02-patches-bugs.md > Other bugs"
+ },
+ {
+  "id": "bug-ch1-disguise",
+  "title": "Unwanted Attention: disguise not counting",
+  "zh": "避人耳目：伪装无效",
+  "when": {
+   "text": [
+    "unwanted attention",
+    "go see cal",
+    "避人耳目"
+   ]
+  },
+  "steps": [
+   "Take the cash first; change only when the prompt appears.",
+   "Put on something different; both red icons must turn white.",
+   "Not registering? Restart the mission."
+  ],
+  "avoid": "Taking it off and putting the same item on.",
+  "sure": false,
+  "from": "02-patches-bugs.md > Known blockers — Prologue and Chapter 1"
+ },
+ {
+  "id": "bug-elevator",
+  "title": "Meet the Heders: elevator stuck",
+  "zh": "电梯没反应",
+  "when": {
+   "text": [
+    "meet the heders",
+    "再会赫德"
+   ]
+  },
+  "steps": [
+   "If the elevator does nothing, restart with the console fully off.",
+   "Or fail on purpose and choose Skip Checkpoint.",
+   "Crates not reacting: restart the mission."
+  ],
+  "avoid": "Using Quick Resume.",
+  "sure": false,
+  "from": "02-patches-bugs.md > Chapter 3"
+ },
+ {
+  "id": "bug-wardrobe",
+  "title": "Wardrobe shows no clothes",
+  "zh": "衣柜没有衣服",
+  "when": {
+   "text": [
+    "get dressed"
+   ]
+  },
+  "steps": [
+   "Save first if you can; this bug is not patched.",
+   "Try switching between Jason and Lucia many times.",
+   "Or fail and retry until Skip Checkpoint appears."
+  ],
+  "avoid": "Deleting older saves.",
+  "sure": false,
+  "from": "02-patches-bugs.md > Chapter 5"
+ },
+ {
+  "id": "bug-raul",
+  "title": "Raul does not call",
+  "zh": "劳尔不来电话",
+  "when": {
+   "text": [
+    "raul's plan",
+    "making gainz",
+    "meet raul"
+   ]
+  },
+  "steps": [
+   "Pay Abe's $75,000 and finish Yasmani's three jobs and Party Hard.",
+   "Send Lorena both payments, then clear all texts.",
+   "As Lucia alone, leave the hotel and wait."
+  ],
+  "avoid": "Sleeping for days with a payment still open.",
+  "sure": false,
+  "from": "02-patches-bugs.md > Chapter 4"
+ },
+ {
+  "id": "bug-power-play",
+  "title": "Power Play: photos or whiteboard dead",
+  "zh": "优势团队：无法拍照",
+  "when": {
+   "text": [
+    "power play",
+    "help kordell's crew"
+   ]
+  },
+  "steps": [
+   "If photos or the whiteboard do not respond, install the 8 December update.",
+   "Then close the game fully and restart."
+  ],
+  "avoid": "",
+  "sure": true,
+  "from": "02-patches-bugs.md > 01.003.001 (8 Dec)"
+ },
+ {
+  "id": "flamingo",
+  "title": "Cocaine flamingo",
+  "zh": "可卡因火烈鸟",
+  "when": {
+   "text": [
+    "flamingo"
+   ]
+  },
+  "steps": [
+   "Press L3+R3 without aiming: the right one lights up.",
+   "Black and white beak: smash it and take the package."
+  ],
+  "avoid": "Black and yellow beaks: those are decoys.",
+  "sure": true,
+  "from": "30-map-collectibles.md > Cocaine Flamingos (125; 100 needed)"
+ },
+ {
+  "id": "card",
+  "title": "Collectible card",
+  "zh": "收藏卡",
+  "when": {
+   "text": [
+    "collectible card",
+    "trading card",
+    "collections"
+   ]
+  },
+  "steps": [
+   "Walk up and pick it up; it is small and flat.",
+   "Later sell cards at a pawn shop, $20 up to $8,500."
+  ],
+  "avoid": "",
+  "sure": true,
+  "from": "30-map-collectibles.md > Collectible Cards (480 in 18 sets"
+ },
+ {
+  "id": "random-event",
+  "title": "Someone calling for help",
+  "zh": "随机事件",
+  "when": {
+   "text": [
+    "help me",
+    "somebody help"
+   ]
+  },
+  "steps": [
+   "Stop and use Focus: it turns towards the source.",
+   "Finish it now or drive past; watching then leaving may lose it."
+  ],
+  "avoid": "Watching for a while, then walking away.",
+  "sure": true,
+  "from": "21-side-content.md > 14. Random events"
+ }
+]

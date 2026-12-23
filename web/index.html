@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1022">
+<meta name="referrer" content="no-referrer">
+<title>GameMate AI</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle">
+<svg hidden>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 3h3.4l.5 2.5 1.7 1 2.4-.9 1.7 3-1.9 1.6v2l1.9 1.6-1.7 3-2.4-.9-1.7 1-.5 2.6h-3.4l-.5-2.6-1.7-1-2.4.9-1.7-3 1.9-1.6v-2L4 8.6l1.7-3 2.4.9 1.7-1z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 11 6-3.5v9l-6-3.5"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7.5 7h9c3 0 4.6 3 5 7.5.3 3-2.3 4-4 2l-1.800-2h-7.400l-1.800 2c-1.700 2-4.300 1-4-2C2.900 10 4.500 7 7.500 7zM8 9.700v3M6.500 11.200h3M15.500 10.200v.01M17.500 12.200v.01"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.200 9 7.300s-4 7.300-9 7.300c-1 0-2-.1-2.900-.4L4.500 20l1-3.400C3.900 15.300 3 13.400 3 11.300 3 7.200 7 4 12 4zM8 11.300v.01M12 11.300v.01M16 11.300v.01"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 5 2 9.500 12 14l10-4.500zM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9.500V15"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="slash" d="m4 4 16 16"/></symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="slash" d="m4 4 16 16"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M12 3.500v8M7 6.500a7.500 7.500 0 1 0 10 0"/></symbol>
+</svg>
+
+<main id="home">
+  <img class="hero" src="img/buddy.jpg" alt="">
+  <header>
+    <span class="logo wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <div><h1>GameMate AI</h1><p data-t="tagline"></p></div>
+    <button class="icon" id="settings" data-label="settings"><svg><use href="#i-gear"/></svg></button>
+  </header>
+  <p id="hello"></p>
+  <button id="start"><svg aria-hidden="true"><use href="#i-cam"/></svg><span data-t="start"></span></button>
+  <p id="startHint"></p>
+  <p id="notice" role="alert" hidden></p>
+  <ul class="card feats">
+    <li><svg aria-hidden="true"><use href="#i-pad"/></svg><b data-t="f1"></b><span data-t="f1s"></span></li>
+    <li><svg aria-hidden="true"><use href="#i-chat"/></svg><b data-t="f2"></b><span data-t="f2s"></span></li>
+    <li><svg aria-hidden="true"><use href="#i-cap"/></svg><b data-t="f3"></b><span data-t="f3s"></span></li>
+  </ul>
+  <section class="card">
+    <h2 data-t="popular"></h2>
+    <ul class="games">
+      <li><img src="img/game-pubg.jpg" alt="">PUBG</li>
+      <li><img src="img/game-genshin.jpg" alt="">Genshin Impact</li>
+      <li><img src="img/game-starrail.jpg" alt="">Honkai: Star Rail</li>
+      <li><img src="img/game-mlbb.jpg" alt="">Mobile Legends</li>
+      <li><img src="img/game-valorant.jpg" alt="">Valorant</li>
+    </ul>
+  </section>
+</main>
+
+<main id="live" hidden>
+  <header>
+    <p class="pill" role="status"><i class="dot"></i><b id="status"></b><span id="game"></span></p>
+    <button class="icon" id="end" data-label="end"><svg><use href="#i-off"/></svg></button>
+  </header>
+  <div id="panes">
+    <div class="stage">
+      <video id="video" autoplay muted playsinline></video>
+      <span class="corners" aria-hidden="true"></span>
+      <p class="tag"><svg aria-hidden="true"><use href="#i-cam"/></svg><span data-t="watching"></span></p>
+      <p id="hint" hidden></p>
+    </div>
+    <div id="split" role="separator" tabindex="0" data-label="split" aria-valuemin="20" aria-valuemax="75"></div>
+    <section class="talk">
+      <div class="who">
+        <img src="img/avatar.jpg" alt="">
+        <span class="voice" aria-hidden="true"></span>
+        <button class="icon" id="sound" aria-pressed="true" data-label="sound"><svg><use href="#i-snd"/></svg></button>
+        <button class="icon" id="mic" aria-pressed="true" data-label="mic"><svg><use href="#i-mic"/></svg></button>
+      </div>
+      <section id="plan" class="card" hidden><h2 data-t="plan"></h2><ul></ul></section>
+      <div id="scroll"><ol id="chat"></ol></div>
+      <p class="bar"><span class="logo wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="bar"></span><span id="left"></span></p>
+    </section>
+  </div>
+</main>
+
+<dialog id="consent">
+  <h2 data-t="consentTitle"></h2><p data-t="consent1"></p><p data-t="consent2"></p>
+  <div class="row"><button class="ghost" data-close data-t="no"></button><button class="solid" id="agree" data-t="yes"></button></div>
+</dialog>
+<dialog id="signin">
+  <form id="mailForm"><h2 data-t="mailTitle"></h2><p data-t="mailNote"></p>
+    <input id="mail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required data-label="mailLabel" data-hold="mailLabel">
+    <label class="tick"><input type="checkbox" id="adult"><span data-t="agree1"></span></label>
+    <label class="tick"><input type="checkbox" id="terms"><span><span data-t="agree2a"></span><a href="/terms" target="_blank" data-t="terms"></a><span data-t="and"></span><a href="/privacy" target="_blank" data-t="privacyLink"></a></span></label>
+    <p class="wrong" role="alert"></p>
+    <div class="row"><button type="button" class="ghost" data-close data-t="no"></button><button class="solid" data-t="send"></button></div></form>
+  <form id="codeForm" hidden><h2 data-t="codeTitle"></h2><p id="codeNote"></p>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required data-label="codeTitle">
+    <p class="wrong" role="alert"></p>
+    <p class="line"><button type="button" class="text" id="other" data-t="other"></button><button type="button" class="text" id="again" data-t="again"></button></p>
+    <div class="row"><button type="button" class="ghost" data-close data-t="no"></button><button class="solid" data-t="enter"></button></div></form>
+</dialog>
+<dialog id="plans">
+  <h2 data-t="plans"></h2><p id="planNote"></p><div id="offers"></div><p class="wrong" role="alert"></p>
+  <div class="row"><button class="ghost" data-close data-t="close"></button></div>
+</dialog>
+<dialog id="sheet">
+  <h2 data-t="settings"></h2>
+  <div id="signedIn">
+    <p class="line"><span id="who"></span><button class="text" id="signOut" data-t="signOut"></button></p>
+    <p class="line"><span><span data-t="time"></span> <b id="time"></b><small id="expires"></small></span><button id="more" data-t="plans"></button></p>
+    <p class="line" id="subLine" hidden><span><span data-t="monthly"></span><small id="subNote"></small></span><button class="text" id="subGo"></button></p>
+    <p class="line"><span data-t="records"></span><button id="view" data-t="view"></button></p>
+    <p class="line"><button class="text" id="problem" data-t="problem"></button><button class="text" id="deleteMe" data-t="deleteMe"></button></p>
+  </div>
+  <p data-t="privacy"></p><p><a href="/terms" target="_blank" data-t="terms"></a> · <a href="/privacy" target="_blank" data-t="privacyLink"></a></p>
+  <p class="wrong" role="alert"></p>
+  <div class="row"><button class="solid" data-close data-t="close"></button></div>
+</dialog>
+<dialog id="records">
+  <h2 data-t="remembers"></h2><ul id="known"></ul>
+  <h2 data-t="records"></h2><ol id="past"></ol>
+  <p class="line"><a href="/api/copy" download data-t="download"></a><button class="text" id="forget" data-t="forget"></button></p>
+  <div class="row"><button class="solid" data-close data-t="close"></button></div>
+</dialog>
+<dialog id="ask">
+  <form><h2></h2><p></p><input id="askText" autocomplete="off" autocapitalize="off"><p class="wrong" role="alert"></p>
+  <div class="row"><button type="button" class="ghost" data-close data-t="no"></button><button class="solid"></button></div></form>
+</dialog>
+<audio id="voice" autoplay playsinline></audio>
+<script type="module" src="app.js"></script>
+</body>
+</html>
