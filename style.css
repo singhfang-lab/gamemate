@@ -96,3 +96,4 @@ dialog a { color: var(--text); }
 .models button { display: grid; gap: 3px; align-content: start; min-height: 104px; padding: 12px; border-radius: 16px; border: 1px solid #6e6fa580; background: #15162c; color: var(--text); text-align: left; }
 .models button[aria-pressed=true] { border: 2px solid #b9b4ff; background: #34357a; } .models button[aria-pressed=false] { color: var(--text); }
 .models small, .models span { font-size: 13px; color: #d6d5ec; }
+#raise { white-space: nowrap; flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid #6e6fa580; background: #34357a; color: var(--text); }

@@ -226,7 +226,9 @@ function showModels() {
     b.querySelector('span').textContent = s?.seconds > 20 ? t.spent(Math.max(1, Math.round(s.seconds / 60)), usd(s.usd), usd(s.usd / s.seconds * 3600)) : t.unused;
   }
   $('today').textContent = span(api.secondsLeft());
+  $('limit').textContent = t.limit(usd(api.spent), usd(api.limit));
 }
+$('raise').onclick = () => { api.raise(); showModels(); };
 for (const b of document.querySelectorAll('[data-model]')) b.onclick = () => { api.model = b.dataset.model; showModels(); };
 const showMic = () => { $('bar').textContent = $('mic').getAttribute('aria-pressed') === 'true' ? t.bar : t.barMuted; };
 

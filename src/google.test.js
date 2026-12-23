@@ -37,3 +37,8 @@ test('live 1: proactive settings with fallback, and billing by reported use', as
   a.tick(id); assert.ok(Math.abs(a.thisGame - (0.01 + 0.0015 + 0.012)) < 1e-6, String(a.thisGame));
   a.model = 'duplex'; assert.equal(a.model, 'live1'); a.end(id); a.model = 'duplex'; assert.equal(f.make().model, 'duplex'); assert.equal(Math.round(a.stats.live1.seconds), 60);
 });
+test('the player can raise the limit, and it is remembered', async () => {
+  const { make, clock } = setup(); const a = make(); const { id } = await a.start({ history: [] }); clock.t += 3600_000; a.end(id);
+  assert.equal(a.secondsLeft(), 0); assert.equal(a.limit, 5); a.raise(); assert.ok(Math.abs(a.limit - a.spent - 5) < 1e-6);
+  assert.equal(make().limit, a.limit); await make().start({ history: [] });
+});

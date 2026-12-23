@@ -18,7 +18,7 @@ export function liveCost(u = {}) {
   const full = sum(u.cached_tokens_by_modality, u.total_cached_tokens, 0, 'video');
   return (Math.max(0, sum(u.input_tokens_by_modality, u.total_input_tokens, 0, 'video') - full) + cached + sum(u.output_tokens_by_modality, u.total_output_tokens, 2, 'audio') + (u.total_thought_tokens ?? 0) * 4.5) / 1e6;
 }
-export const BUDGET = 5;
+export const BUDGET = 5; // 每次加的额度，也是起始额度
 const read = (store, k) => { try { return store.getItem(k); } catch { return null; } };
 const write = (store, k, v) => { try { v === null ? store.removeItem(k) : store.setItem(k, v); } catch { /* 无痕模式可能存不了 */ } };
 
@@ -41,7 +41,8 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
     s.usd += usd; s.seconds += seconds;
     write(store, 'gamemate.stats', JSON.stringify(stats));
   };
-  const secondsLeft = () => Math.max(0, Math.floor((BUDGET - spent) / MODELS[model].rate));
+  let limit = Number(read(store, 'gamemate.limit')) || BUDGET;
+  const secondsLeft = () => Math.max(0, Math.floor((limit - spent) / MODELS[model].rate));
 
   async function post(url, body, signal) {
     let r;
@@ -66,6 +67,10 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
     },
     forgetKey() { key = ''; write(store, 'gamepal.key', null); },
     secondsLeft,
+    get spent() { return spent; },
+    get limit() { return limit; },
+    /** 玩家自己点了加额度 */
+    raise() { limit = Math.max(limit, spent) + BUDGET; write(store, 'gamemate.limit', String(limit)); },
     get model() { return model; },
     set model(m) { if (MODELS[m] && !live) { model = m; write(store, 'gamemate.model', m); } },
     get stats() { return stats; },
@@ -87,7 +92,7 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
       for (option of options) {
         try { made = await post('interactions', { ...body, generation_config: { ...config, ...option } }); break; } catch (e) { if (e.status !== 400 || option === options.at(-1)) throw e; }
       }
-      const expire = new Date(now() + (secondsLeft() + 60) * 1000).toISOString();
+      const expire = new Date(now() + Math.min(secondsLeft() + 60, 36_000) * 1000).toISOString();
       const { auth_token: token } = await post(`interactions/${made.id}/auth_tokens`, { expire_time: expire });
       live = { id: made.id, last: now(), tokens: 0, looks: 0, base: 0, told: 0, paid: 0 };
       return { id: made.id, token, proactive: Boolean(option.proactivity_config) };
