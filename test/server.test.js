@@ -163,8 +163,8 @@ test('screen reading: a game counts after two looks, mission and card come back'
   assert.equal((await call(`plays/${p.play}/see`, { jpeg: JPEG }, c)).game, undefined);
   const s = await call(`plays/${p.play}/see`, { jpeg: JPEG }, c);
   assert.equal(s.game, 'Grand Theft Auto VI'); assert.equal(s.at.chapter, 3); assert.ok(s.at.steps.length); assert.match(s.know, /Leonida/);
-  google.see = { ...google.see, text: '', mission: '', event: 'wasted' };
-  assert.ok((await call(`plays/${p.play}/see`, { jpeg: JPEG }, c)).card);
+  google.see = { ...google.see, text: '', mission: '', event: 'wasted', feat: 'drove into the canal' };
+  { const s2 = await call(`plays/${p.play}/see`, { jpeg: JPEG }, c); assert.ok(s2.card); assert.equal(s2.feat, 'drove into the canal'); }
   assert.equal((await call(`plays/${p.play}/see`, { jpeg: 'javascript:1' }, c)).status, 400);
   google.answer = { kind: 'game', found: true, answer: '7777', question: 'code?', source: 'x' };
   assert.equal((await call(`plays/${p.play}/ask`, { said: '密码多少' }, c)).answer, '7777');

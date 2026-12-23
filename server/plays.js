@@ -180,7 +180,7 @@ export async function see({ user, params, body }) {
   try { s = await brain.see(pic, p.id); } catch (e) { console.warn('eyes', e.message, e.detail ?? ''); return { seen: false }; }
   if (order < (m.done ?? 0)) return { seen: false }; // 比它晚拍的已经看完了
   m.done = order;
-  const out = { seen: true, event: s.event || undefined, wow: s.wow, scene: s.scene, visible: s.mode !== 'not_visible' };
+  const out = { seen: true, event: s.event || undefined, wow: s.wow, scene: s.scene, feat: s.feat || undefined, visible: s.mode !== 'not_visible' };
   if (s.game) {
     // 连着两次认成同一个游戏才算数，免得闪一下就认错
     m.games = [...m.games, s.game].slice(-3);

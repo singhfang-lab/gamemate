@@ -65,7 +65,8 @@ export class Pace {
 
 // 冷场时抛话头，轮着来
 export const OPENERS = [
-  'Make a small playful bet about what they are trying to do right now, with a silly stake. Remember it and settle it when you see how it ends.',
-  'If something you remember about the two of you fits what is on screen, tease them with it in one line.',
-  'Share one short opinion or whim of your own about what is on screen, something they could disagree with.',
+  'Say one warm thing about how they are doing in the game right now, tied to what is on screen.',
+  'If something you remember about them fits what is on screen, bring it up sweetly in one line.',
+  'Ask one light, curious question about them or what they plan to do next, something easy to answer.',
+  'Share one small excited or silly thought of your own about what is on screen.',
 ];

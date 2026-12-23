@@ -19,6 +19,12 @@ document.querySelector('.voice').append(...bars);
 
 const why = (e) => (e.name === 'NotAllowedError' ? t.denied : e.name === 'NotFoundError' ? t.nodevice : typeof t[e.message] === 'string' ? t[e.message] : t.offline);
 const MURMUR = /^([\s,.!?~，。！？…～]|哈|呵|嘿|嘻|啊|哇|哎|唉|嗯|哦|噢|呀|卧槽|我靠|我去|好的|好吧|ha|haha|lol|wow|oh|ah|uh|um|hmm|yeah|yep|ok|okay|nice|damn)+$/i; // 纯语气词，不用花钱去判断
+const GOOD = ['mission_passed', 'wanted_lost'], BAD = ['wasted', 'busted', 'mission_failed', 'crash', 'car_burning'];
+const REACT = {
+  good: 'They just pulled it off. Be delighted for them and praise the exact thing they did, in one short line.',
+  bad: 'That just went wrong for them. Be on their side in one short line: comfort them, blame the game, bad luck or yourself. Never point out their mistake, no advice.',
+  wow: 'React out loud in a few words, as their sweet friend. No advice.',
+};
 const FINAL = ['empty', 'login', 'ended', 'trial_full', 'moved'];
 const state = (s) => { document.body.dataset.state = s; $('status').textContent = s === 'connecting' ? t.reconnecting : t.playing; };
 const notice = (m, good = false) => { $('notice').className = good ? 'good' : ''; $('notice').hidden = !m; $('notice').textContent = m || ''; };
@@ -98,7 +104,7 @@ async function connect(r, call, resume) {
   await beat(r);
   if (run !== r) return;
   r.since = r.spoke = Date.now();
-  if (!resume) link.tell('(The session has just started. Greet them now in one short line. If something you remember fits, use it instead of a plain hello.)');
+  if (!resume) link.tell('(The session has just started. Greet them now, sweetly, in one short line. If something you remember fits, use it instead of a plain hello. If you do not know what they would like to be called, ask.)');
   if (r.know) link.tell(r.know, true);
   r.bubble = {};
   meter(r, $('voice').srcObject);
@@ -152,11 +158,18 @@ async function watch(r, urgent = false) {
     // 局面变了：先把做法备在她手里，他一问就能答，不问就不说
     if (o.card) {
       if (!o.at && !zh) showPlan(o.card.title, o.card.steps);
-      r.link.tell(`KNOW: ${o.card.title}. If they ask for help with exactly this, you may answer from here without look_up: ${o.card.steps[0]}${o.card.sure ? '' : ' (not certain)'}`, true);
+      const hint = o.card.sure && !pace.resting && Date.now() - (r.hinted ?? 0) > 240_000; // 偶尔露一手，显得懂，但不说教
+      if (hint) r.hinted = Date.now();
+      r.link.tell(`KNOW: ${o.card.title}. If they ask for help with exactly this, you may answer from here without look_up: ${o.card.steps[0]}${o.card.sure ? '' : ' (not certain)'}${hint ? ' Next time you speak, you may drop this as one light knowing remark if it fits.' : ''}`, true);
     }
-    const now = Date.now(), big = o.wow === 2 && o.scene !== r.scene;
-    if (big && !pace.resting && now - r.spoke > 3000 && !r.asking) r.link.tell(`SCREEN: ${o.scene} (React out loud in a few words, as a friend. No advice.)`);
-    else if (o.scene && (o.event || o.wow) && now - (r.told ?? 0) > 12_000) { r.told = now; r.link.tell(`SCREEN: ${o.scene}`, true); }
+    // 关键时刻她要有反应：成了就夸到具体那一下，栽了就先站他这边。叫她安静时除外
+    const now = Date.now(), big = o.wow === 2 && o.scene !== r.scene, mood = GOOD.includes(o.event) ? 'good' : BAD.includes(o.event) ? 'bad' : '';
+    const fresh = mood && (o.event !== r.event || now - (r.reacted ?? 0) > 40_000), what = `SCREEN: ${o.scene}${o.feat ? ` What they just did: ${o.feat}.` : ''}`;
+    if ((fresh || big) && !pace.quiet && now - r.spoke > 2500 && now - (r.reacted ?? 0) > 12_000 && !r.asking) {
+      r.reacted = r.told = now;
+      r.link.tell(`${what} (${REACT[mood || 'wow']})`);
+    } else if (o.scene && (o.event || o.wow) && now - (r.told ?? 0) > 12_000) { r.told = now; r.link.tell(what, true); }
+    r.event = o.event;
     r.scene = o.scene;
   } catch (e) { if (e.message === 'ended') { if (run === r) stop(t.dropped); } else console.warn('see', e.message); } finally { r.seeing = false; }
 }
@@ -249,7 +262,7 @@ async function check(r, said) {
   if (a.kind !== 'game') return;
   if (a.found) showPlan('', [a.answer]);
   if (job?.taken) return; // 她自己来拿过答案了
-  r.link.tell(`(GUIDE ANSWER to what they just asked, "${a.question}": ${a.answer}\nTell them now in one short sentence, in their language. If you already said something different, say you got it wrong. Add nothing that is not here.)`);
+  r.link.tell(`(GUIDE ANSWER to what they just asked, "${a.question}": ${a.answer}\nTell them now in your own sweet voice, in their language: every fact and step, in order, in two to four short sentences. If you already said something different, say you got it wrong. Add nothing that is not here.)`);
 }
 /** 她要查攻略：跟程序正在查的合成一次 */
 async function lookUp(r, question) {
