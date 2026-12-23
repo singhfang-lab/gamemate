@@ -382,7 +382,7 @@ Buy the $5 waiver from the clerk first. Rental weapons ($10) are fine. Each run 
 ## 13. Gangs
 | Gang | Area |
 |---|---|
-| Kingfishers | Keys, Hamlet |
+| Kingfishers | Grassrivers swamp, near Hamlet |
 | M7 | Hamlet |
 | Kolt & Associates | Port Gellhorn |
 | Final Chapter (bikers) | Ambrosia, Belville, Grayson |

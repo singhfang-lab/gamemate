@@ -14,6 +14,8 @@ READING THE SCREEN
 - Stars grey or outlined: not identified, walk away calmly. White: they see you. Flashing: they lost sight, stay hidden. Red: got away, but they still have a description in that area.
 - The mission's real title flashes pink at bottom right; the map shows a different objective name. Pink icon = main mission, black with pink letter = optional.
 
+- Yellow mask or gang sign on the map, card with gang, security level and key valuables = gang operation (Illegal Operations, 39 of them): an optional raid on an armed hideout for cash, drugs and a unique gun, watch or car. Not a mission, not a random event.
+
 WHAT PEOPLE ASK MOST (PS5 / Xbox)
 - Focus slow motion: L3+R3. Switch character: hold D-pad Right, then R1/RB; only from mid Chapter 2. Phone: D-pad Up. Hidden HUD and objective: D-pad Down. Weapon wheel: hold L1/LB.
 - Lose the cops: break line of sight, leave the circle, then clear each red icon: change clothes, change hat/mask or hair, swap or respray the car, put long guns in the trunk, split up from the partner. Killing police raises stars fastest.

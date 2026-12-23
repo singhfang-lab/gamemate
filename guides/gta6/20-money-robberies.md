@@ -191,8 +191,8 @@ Yellow icon. Kill or sneak past the gang, then take **every** key valuable, or i
 - **Other:** Exotic Animals Front, Mill Station Radar Base, Industrial Weed Grow, Slator Towing Inc, Leonida Carrier Warehouse, Cigar Import Front, Chatfield Storage & Logistics, Ocean Beach Lab, Vespucci Mansion, Gas Station Meth Front, Walker Farm, Backroom Weed Front, Carter Mining Boathouse.
 
 Tips:
-- Kingpin Bowling: watch the south-east room; Gutterball Moreland 850 shotgun on the pool table (north-east); safe in the north-east office, sticky bomb. Trophy Let's Go Bowling.
-- Cigar Import Front staff door 1426; Illegal Sneaker Trade room 12 code 4124 (1 source).
+- Kingpin Bowling: watch the south-east room; Gutterball Moreland 850 shotgun on the pool table (north-east); safe in the north-east office, code 0300 or sticky bomb. Trophy Let's Go Bowling.
+- Cigar Import Front staff door 1426; Illegal Sneaker Trade second safe (room 12) code 4124.
 - Sample takes: Backroom Weed Front $3.8–6.3k; Gas Station Meth Front $4.4–8.8k (1 source).
 - Raided gangs may ambush you on the road afterwards.
 

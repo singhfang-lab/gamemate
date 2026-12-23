@@ -88,7 +88,7 @@ Buy sticky bombs before any safe job. Body armour is sold at Ammu-Nation too.
 - Gutterball Moreland 850: pool table, Kingpin Bowling, Port Gellhorn. Sticky bombs lie nearby.
 - Kolt & Associates 556: Stash House kitchen. Clunker 556: Brooks Boatworks, small upstairs office (safe 6823). Kolt & Associates Vatra: June Warehouse.
 - Scrapper VF5C: La Cascara Motel, top floor.
-- Final Chapter Shortstraw: Hog Stars Garage. Ride Free H&L .38: Biker Hideout bar (safe 1982). Throttler Velo: Farm Fix Meth Lab, upper walkway.
+- Final Chapter Shortstraw: Hog Stars Garage. Ride Free H&L .38: Biker Hideout bar (safe 1982). Throttler Verro: Farm Fix Meth Lab, upper walkway.
 - Couch Potato Mustang .357: opposite Dunk's trailer. Shoot the ropes holding the couch, then sit on it (1 source).
 - EJ's K17: after Twist Wrist, Smash, Grab, NE edge of Manifest Canyon below the rail line; bike first, body lower down.
 

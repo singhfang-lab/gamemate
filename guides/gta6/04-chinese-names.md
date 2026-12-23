@@ -281,7 +281,7 @@ Trophies (S): Just Like Paradise 仿若天堂 · Paradise Lost 失乐园 · Top 
 
 ## Weapons (S)
 - Makers: Duke 公爵 · Shrewsbury 舒兹伯利 / 什鲁斯伯里 · Vom Feuer 冯·伏厄 · Fairview 费尔维尤 / 美景军火 · Kozlov 科兹洛夫 · Hillinger 希林格 · Goodwin 古德温 · Deever Tech 迪弗科技 · Hawk & Little 霍克与立德 · Fortune & Son 福穹 / 财富父子 · Wortham 沃瑟姆
-- Models: Moreland 莫兰德 · Laird 莱尔德 · Nipper 尼珀 · Vatra 瓦特拉 · Velo 维罗 · Akulus 阿库鲁斯 · Kalinga 卡林加 · Drifter 漂泊者 · Mediator 调停者 · Comshot 爆射管 · Boomer 布默
+- Models: Moreland 莫兰德 · Laird 莱尔德 · Nipper 尼珀 · Vatra 瓦特拉 · Verro 维罗 · Akulus 阿库鲁斯 · Kalinga 卡林加 · Drifter 漂泊者 · Mediator 调停者 · Comshot 爆射管 · Boomer 布默
 - Letter-number names stay as they are: ES9, K17, 556, VF5, KVGA-12, SM-69, W-22.
 
 ## What Chinese players say
