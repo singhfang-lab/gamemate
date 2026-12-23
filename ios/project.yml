@@ -1,0 +1,33 @@
+# 用 XcodeGen 生成工程：cd ios && xcodegen
+name: GameMate
+options:
+  bundleIdPrefix: app.gamemate
+  deploymentTarget: { iOS: "16.0" }
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    GAMEMATE_URL: https:/$()/gamemate.onrender.com   # 服务器地址，上线后改这一行
+targets:
+  GameMate:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.gamemate.ios
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: GameMate
+        GameMateURL: $(GAMEMATE_URL)
+        NSCameraUsageDescription: GameMate looks at your game screen through the camera so she can keep you company. Pictures are not kept.
+        NSMicrophoneUsageDescription: GameMate listens so you can talk with her while you play. Audio is not recorded.
+        UILaunchScreen: { UIColorName: "", UIImageName: "" }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [audio]
+        ITSAppUsesNonExemptEncryption: false

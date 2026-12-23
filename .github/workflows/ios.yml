@@ -1,0 +1,40 @@
+name: iOS app
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: "Server address the app opens", required: false }
+  push:
+    branches: [cloud]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen
+      - name: Build for the simulator
+        run: |
+          cd ios
+          xcodebuild -project GameMate.xcodeproj -scheme GameMate -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            ${{ inputs.url && format('GAMEMATE_URL={0}', inputs.url) || '' }} build | tail -40
+      - name: Run it in a simulated iPhone
+        run: |
+          set -x
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[5-9][^(]*\(([0-9A-F-]{36})\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" ios/build/Build/Products/Debug-iphonesimulator/GameMate.app
+          xcrun simctl privacy "$DEVICE" grant camera app.gamemate.ios || true
+          xcrun simctl privacy "$DEVICE" grant microphone app.gamemate.ios || true
+          xcrun simctl launch "$DEVICE" app.gamemate.ios
+          mkdir shots
+          sleep 20; xcrun simctl io "$DEVICE" screenshot shots/1-open.png
+          sleep 15; xcrun simctl io "$DEVICE" screenshot shots/2-later.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-screens, path: shots }
