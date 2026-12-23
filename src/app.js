@@ -61,7 +61,7 @@ async function start() {
     $('live').hidden = false;
     r.clock = setInterval(() => showLeft(r), 1000);
     r.bill = setInterval(() => bill(r), 5000);
-    if (r.cheap) { r.eyes = new Eyes($('video')); r.look = setInterval(() => r.link.look(r.eyes.next()), 500); }
+    if (r.cheap) { r.eyes = new Eyes($('video')); r.look = setInterval(() => resting(r) || r.link.look(r.eyes.next()), 500); }
     keepAwake();
     learn(r);
   } catch (e) {
@@ -78,7 +78,11 @@ async function connect(r, resume) {
   const link = new Link(api, {
     onSay: (who, text, fresh) => run === r && say(r, who, text, fresh),
     onPanel: (p) => { if (run === r) { showGame(r.guide.game || p.game); showPlan(p.steps); } },
-    onCall: (name, args) => r.guide.call(name, args),
+    onCall: async (name, args) => {
+      const out = await r.guide.call(name, args);
+      if (name === 'look_up') memory.looked(String(args?.question ?? ''), out.answer);
+      return out;
+    },
     onError: (m) => console.warn('live', m),
     onVoice: () => run === r && r.link === link && meter(r, $('voice').srcObject),
     onEnd: () => run === r && r.link === link && ended(r),
@@ -107,7 +111,7 @@ async function learn(r) {
       const notes = document.body.dataset.state === 'live' && r.guide.take();
       if (notes) r.link.tell(notes, true);
       // 太久没人说话而画面在动，轻轻推她一下
-      if (quiet > (r.link.call?.proactive ? 60_000 : 25_000) && r.eyes?.moved > r.spoke) {
+      if (quiet > (r.link.call?.proactive ? 120_000 : 50_000) && r.eyes?.moved > r.spoke) {
         r.spoke = Date.now();
         r.link.tell('(No one has spoken for a while. If the latest picture shows something new worth a short reaction, say it in one line. Otherwise stay silent.)');
       }
@@ -181,8 +185,12 @@ function stop(message = '') {
 // 拖动比例或转屏后，仍然停在最新一句
 new ResizeObserver(() => { $('scroll').scrollTop = $('scroll').scrollHeight; }).observe($('scroll'));
 
+/** 她自己开口说过一句后，歇 40 秒不看新画面，也就不会接着念叨；玩家一说话马上恢复 */
+const resting = (r) => Date.now() - r.since > 20_000 && Date.now() - (r.remark ?? 0) < 40_000;
+
 function say(r, who, text, fresh) {
   r.spoke = Date.now();
+  if (who === 'user') { r.heard = r.spoke; r.remark = 0; } else if (r.spoke - (r.heard ?? 0) > 20_000) r.remark = r.spoke;
   if (who === 'user' && r.eyes) r.link.look(r.eyes.next(true));
   memory.add(who, text, fresh);
   const box = $('scroll');
@@ -277,7 +285,8 @@ $('settings').onclick = () => {
 const report = () => [
   `GameMate ${t.total}: ${usd(api.spent)}`,
   ...Object.entries(api.stats).map(([m, s]) => `${m}: ${Math.round(s.seconds / 60)} min, ${usd(s.usd)}`),
-  '', ...memory.lines.map((l) => `${l.at ? `[${new Date(l.at).toLocaleTimeString('en-GB')}] ` : ''}${l.role === 'user' ? 'User' : 'AI'}: ${l.text.trim()}`),
+  '', ...[...memory.lines.map((l) => ({ at: l.at, s: `${l.role === 'user' ? 'User' : 'AI'}: ${l.text.trim()}` })), ...memory.looks.map((l) => ({ at: l.at, s: `LOOK-UP: ${l.q}\n  -> ${l.a}` }))]
+    .sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).map((l) => `${l.at ? `[${new Date(l.at).toLocaleTimeString('en-GB')}] ` : ''}${l.s}`),
 ].join('\n');
 $('copy').onclick = async () => {
   let ok = true;
