@@ -1,5 +1,6 @@
 import { lang, t, translate } from './i18n.js';
 import { google } from './google.js';
+import { Bond, OPENERS, Pace } from './bond.js';
 import { Eyes } from './eyes.js';
 import { Guide } from './guide.js';
 import { Link } from './link.js';
@@ -11,7 +12,10 @@ const RETRIES = 3;
 const BARS = 24;
 const store = localStorage;
 const memory = new Memory(store);
+memory.zh = lang === 'zh';
 const api = google({ store });
+const bond = new Bond({ api, store, memory });
+const pace = new Pace({ store });
 let run = null;
 
 translate();
@@ -44,6 +48,8 @@ async function start() {
   document.body.dataset.state = 'connecting';
   const r = { tries: 0, spoke: Date.now(), cheap: api.model === 'live1' };
   api.begin();
+  pace.reset();
+  r.digested = Date.now();
   r.ctx = new AudioContext();         // 必须在点击的当下创建，否则 iPhone 不让出声
   r.ctx.resume();
   $('voice').play().catch(() => {});
@@ -89,11 +95,11 @@ async function connect(r, resume) {
   });
   r.link?.close();
   r.link = link;
-  await link.open({ media: r.media, audio: $('voice'), stills: r.cheap, zh: lang === 'zh', history: memory.recent(), resume, notes: r.guide.opening });
+  await link.open({ media: r.media, audio: $('voice'), stills: r.cheap, zh: lang === 'zh', history: memory.recent(), resume, notes: [bond.opening, r.guide.opening].filter(Boolean).join('\n\n') });
   if (run !== r) { link.close(); throw new Error('cancelled'); }
   hint('');
   r.since = r.spoke = Date.now();
-  if (r.cheap && !resume) link.tell('(The session has just started. Greet them now in one short line.)');
+  if (r.cheap && !resume) link.tell('(The session has just started. Greet them now in one short line. If something you remember fits, use it instead of a plain hello.)');
   r.bubble = {};
   meter(r, $('voice').srcObject);
   state('live');
@@ -111,17 +117,20 @@ async function learn(r) {
       const notes = document.body.dataset.state === 'live' && r.guide.take();
       if (notes) r.link.tell(notes, true);
       // 太久没人说话而画面在动，轻轻推她一下
-      if (quiet > (r.link.call?.proactive ? 120_000 : 50_000) && r.eyes?.moved > r.spoke) {
+      if (!pace.quiet && quiet > pace.rest * 2000 && r.eyes?.moved > r.spoke) {
         r.spoke = Date.now();
-        r.link.tell('(No one has spoken for a while. If the latest picture shows something new worth a short reaction, say it in one line. Otherwise stay silent.)');
+        r.opener = ((r.opener ?? -1) + 1) % OPENERS.length;
+        r.link.look(r.eyes.next(true));
+        r.link.tell(`(No one has spoken for a while. ${OPENERS[r.opener]} If they look busy, it is a cutscene, or you have nothing good, stay silent.)`);
       }
       // 聊得越久，每句话要带的上文越长越贵。隔 8 分钟趁安静换一通新的，记忆和攻略都带过去
-      if (age > 14 * 60_000 || (age > 8 * 60_000 && quiet > 4000)) await connect(r, true).catch(() => run === r && r.link.over && ended(r));
+      if (age > 14 * 60_000 || (age > 8 * 60_000 && quiet > 4000)) await bond.digest(r.guide.game).then(() => run === r && connect(r, true)).catch(() => run === r && r.link.over && ended(r));
     } else if (r.guide.undelivered) r.waiting = (r.waiting ?? 0) + 1; else r.waiting = 0;
     if (r.waiting > 2 && document.body.dataset.state === 'live' && Date.now() - r.spoke > 4000) {
       r.waiting = 0;
       await connect(r, true).catch(() => run === r && r.link.over && ended(r));
     }
+    if (Date.now() - r.digested > 6 * 60_000) { r.digested = Date.now(); bond.digest(r.guide.game); }
     await new Promise((done) => setTimeout(done, 5000));
   }
 }
@@ -170,6 +179,7 @@ function stop(message = '') {
     r.wake?.release();
   }
   memory.save();
+  if (r?.guide) bond.digest(r.guide.game, true);
   document.documentElement.style.setProperty('--level', 0);
   $('video').srcObject = $('voice').srcObject = null;
   $('voice').muted = false;
@@ -185,14 +195,17 @@ function stop(message = '') {
 // 拖动比例或转屏后，仍然停在最新一句
 new ResizeObserver(() => { $('scroll').scrollTop = $('scroll').scrollHeight; }).observe($('scroll'));
 
-/** 她自己开口说过一句后，歇 40 秒不看新画面，也就不会接着念叨；玩家一说话马上恢复 */
-const resting = (r) => Date.now() - r.since > 20_000 && Date.now() - (r.remark ?? 0) < 40_000;
+/** 她主动说过一句后歇一阵不看新画面，也就不会接着念叨；歇多久由 Pace 看你的反应定 */
+const resting = (r) => pace.quiet || (Date.now() - r.since > 20_000 && pace.resting);
 
 function say(r, who, text, fresh) {
   r.spoke = Date.now();
-  if (who === 'user') { r.heard = r.spoke; r.remark = 0; } else if (r.spoke - (r.heard ?? 0) > 20_000) r.remark = r.spoke;
-  if (who === 'user' && r.eyes) r.link.look(r.eyes.next(true));
   memory.add(who, text, fresh);
+  if (who === 'user') {
+    const hush = pace.you(memory.last('user'), fresh) === 'hush';
+    if (r.eyes) r.link.look(r.eyes.next(true));
+    if (hush && r.cheap) r.link.tell('(They want quiet. Say nothing more until they speak to you.)', true);
+  } else pace.she(fresh);
   const box = $('scroll');
   const follow = box.scrollHeight - box.scrollTop - box.clientHeight < 80;   // 往上翻看时不要抢滚动
   let li = r.bubble[who];
@@ -276,7 +289,7 @@ const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.se
 $('mic').onclick = () => { run.media.getAudioTracks()[0].enabled = flip($('mic')); showMic(); };
 $('sound').onclick = () => { $('voice').muted = !flip($('sound')); };
 $('settings').onclick = () => {
-  $('forget').disabled = memory.empty;
+  $('forget').disabled = memory.empty && bond.empty;
   $('forget').textContent = t.forget;
   showModels();
   $('sheet').showModal();
@@ -285,6 +298,8 @@ $('settings').onclick = () => {
 const report = () => [
   `GameMate ${t.total}: ${usd(api.spent)}`,
   ...Object.entries(api.stats).map(([m, s]) => `${m}: ${Math.round(s.seconds / 60)} min, ${usd(s.usd)}`),
+  `Her remarks: ${pace.count.remarks}, answered: ${pace.count.answered}, told to be quiet: ${pace.count.hushed}, told she was wrong: ${pace.count.wrong}, rest: ${pace.rest}s`,
+  ...(bond.empty ? [] : ['', 'REMEMBERS', ...['player', 'moments', 'open'].flatMap((k) => bond.data[k].map((s) => `- ${k}: ${s}`))]),
   '', ...[...memory.lines.map((l) => ({ at: l.at, s: `${l.role === 'user' ? 'User' : 'AI'}: ${l.text.trim()}` })), ...memory.looks.map((l) => ({ at: l.at, s: `LOOK-UP: ${l.q}\n  -> ${l.a}` }))]
     .sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).map((l) => `${l.at ? `[${new Date(l.at).toLocaleTimeString('en-GB')}] ` : ''}${l.s}`),
 ].join('\n');
@@ -294,7 +309,7 @@ $('copy').onclick = async () => {
   $('copy').textContent = ok ? t.copied : t.noCopy;
   setTimeout(() => { $('copy').textContent = t.copy; }, 2000);
 };
-$('forget').onclick = () => { memory.clear(); $('forget').disabled = true; $('forget').textContent = t.forgot; greet(); };
+$('forget').onclick = () => { memory.clear(); bond.clear(); $('forget').disabled = true; $('forget').textContent = t.forgot; greet(); };
 document.addEventListener('visibilitychange', keepAwake);
 addEventListener('pagehide', () => { memory.save(); run?.link?.close(); });
 greet();

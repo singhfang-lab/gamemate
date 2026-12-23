@@ -73,7 +73,7 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
       const lines = history.slice(-20).map((l) => `${l.role === 'user' ? 'User' : 'You'}: ${l.text.slice(0, 300)}`);
       const body = {
         model: MODELS[model].id, store: false, system_instruction: prompt(zh, MODELS[model].id), tools: TOOLS,
-        ...((lines.length || notes) && { input: [notes, lines.length && `${resume ? 'The call dropped and just reconnected. Carry on naturally without greeting again. Conversation so far:' : 'You have played together before. Welcome them back in one short line. Last time you said:'}\n${lines.join('\n')}`].filter(Boolean).join('\n\n'), input_mode: 'silent' }),
+        ...((lines.length || notes) && { input: [notes, lines.length && `${resume ? 'The call dropped and just reconnected. Carry on naturally without greeting again. Conversation so far:' : 'You have played together before. Welcome them back in one short line, picking up one thing from last time if it fits. The end of your last chat:'}\n${lines.join('\n')}`].filter(Boolean).join('\n\n'), input_mode: 'silent' }),
       };
       const config = { thinking_level: model === 'live1' ? 'low' : 'medium' };
       const speech_config = [{ voice: 'Fola', language: zh ? 'cmn-CN' : 'en-US' }];
