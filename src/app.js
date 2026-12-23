@@ -273,6 +273,18 @@ $('settings').onclick = () => {
   showModels();
   $('sheet').showModal();
 };
+/** 对话和花费的文字版，不含 Key */
+const report = () => [
+  `GameMate ${t.total}: ${usd(api.spent)}`,
+  ...Object.entries(api.stats).map(([m, s]) => `${m}: ${Math.round(s.seconds / 60)} min, ${usd(s.usd)}`),
+  '', ...memory.lines.map((l) => `${l.role === 'user' ? 'User' : 'AI'}: ${l.text.trim()}`),
+].join('\n');
+$('copy').onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(report()); } catch { ok = false; }
+  $('copy').textContent = ok ? t.copied : t.noCopy;
+  setTimeout(() => { $('copy').textContent = t.copy; }, 2000);
+};
 $('forget').onclick = () => { memory.clear(); $('forget').disabled = true; $('forget').textContent = t.forgot; greet(); };
 document.addEventListener('visibilitychange', keepAwake);
 addEventListener('pagehide', () => { memory.save(); run?.link?.close(); });
