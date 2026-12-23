@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node src/build-guides.mjs && esbuild src/app.js --bundle --minify --format=esm --target=safari16 --outfile=app.js",
+    "build": "node src/build-guides.mjs && esbuild src/app.js --bundle --minify --format=esm --target=safari16 --outfile=app.js && node src/stamp.mjs",
     "test": "node --test"
   },
   "dependencies": {

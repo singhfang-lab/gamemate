@@ -107,8 +107,8 @@ export class Link {
     this.session.send({ event_type: 'input', content: [{ type: 'text', text }], mode: silent ? 'silent' : 'immediate' }).catch((e) => this.onError(e.message));
   }
 
-  /** 记账，返回预算还够聊多少秒 */
-  tick() { return this.over || !this.call ? this.api.secondsLeft() : this.api.tick(this.call.id, this.usage); }
+  /** 记账 */
+  tick() { if (!this.over && this.call) this.api.tick(this.call.id, this.usage); }
 
   #end() { this.over = true; this.api.end(this.call.id, this.usage); this.onEnd(); }
 

@@ -19,13 +19,12 @@ splitter($('split'), $('panes'), store);
 const bars = Array.from({ length: BARS }, () => document.createElement('i'));
 document.querySelector('.voice').append(...bars);
 
-const FINAL = ['key', 'budget', 'quota', 'region', 'google'];   // 重试也没用
+const FINAL = ['key', 'quota', 'region', 'google'];   // 重试也没用
 const why = (e) => (FINAL.includes(e.message) || e.message === 'rtc' ? [t[e.message], e.detail?.slice(0, 160)].filter(Boolean).join('\n')
   : e.name === 'NotAllowedError' ? t.denied : e.name === 'NotFoundError' ? t.nodevice : t.offline);
 const state = (s) => { document.body.dataset.state = s; $('status').textContent = s === 'connecting' ? t.reconnecting : t.playing; };
 const notice = (m) => { $('notice').hidden = !m; $('notice').textContent = m || ''; };
 const hint = (m) => { $('hint').hidden = !m; $('hint').textContent = m || ''; };
-const span = (s) => (s < 60 ? t.sec(Math.max(0, s)) : t.min(Math.floor(s / 60)));
 const greet = () => { $('hello').textContent = memory.empty ? t.hello : t.back; };
 
 /** 一次性申请摄像头和麦克风，iPhone 上分两次会互相打断。画面直接发给 Google */
@@ -89,7 +88,6 @@ async function connect(r, resume) {
   await link.open({ media: r.media, audio: $('voice'), stills: r.cheap, zh: lang === 'zh', history: memory.recent(), resume, notes: r.guide.opening });
   if (run !== r) { link.close(); throw new Error('cancelled'); }
   hint('');
-  r.deadline = Date.now() + api.secondsLeft() * 1000;
   r.since = r.spoke = Date.now();
   if (r.cheap && !resume) link.tell('(The session has just started. Greet them now in one short line.)');
   r.bubble = {};
@@ -137,9 +135,7 @@ function snap() {
 /** 边聊边记账，预算用完就挂断 */
 function bill(r) {
   if (run !== r) return;
-  const s = r.link.tick();
-  r.deadline = Date.now() + s * 1000;
-  if (s <= 0) stop(t.budget);
+  r.link.tick();
 }
 
 async function ended(r) {
@@ -225,10 +221,8 @@ function showModels() {
     b.setAttribute('aria-pressed', b.dataset.model === api.model);
     b.querySelector('span').textContent = s?.seconds > 20 ? t.spent(Math.max(1, Math.round(s.seconds / 60)), usd(s.usd), usd(s.usd / s.seconds * 3600)) : t.unused;
   }
-  $('today').textContent = span(api.secondsLeft());
-  $('limit').textContent = t.limit(usd(api.spent), usd(api.limit));
+  $('today').textContent = usd(api.spent);
 }
-$('raise').onclick = () => { api.raise(); showModels(); };
 for (const b of document.querySelectorAll('[data-model]')) b.onclick = () => { api.model = b.dataset.model; showModels(); };
 const showMic = () => { $('bar').textContent = $('mic').getAttribute('aria-pressed') === 'true' ? t.bar : t.barMuted; };
 

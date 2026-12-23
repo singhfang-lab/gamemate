@@ -13,7 +13,7 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=019e33e7">
 </head>
 <body data-state="idle">
 <svg hidden>
@@ -93,12 +93,11 @@
 <dialog id="sheet">
   <h2 data-t="settings"></h2>
   <div class="models" role="group"><button data-model="duplex"><b>Duplex 1</b><small data-t="duplexNote"></small><span></span></button><button data-model="live1"><b>Live 1</b><small data-t="live1Note"></small><span></span></button></div>
-  <p class="line"><span data-t="timeLeft"></span><b id="today">–</b></p>
-  <p class="line"><span id="limit"></span><button id="raise" data-t="raise"></button></p>
+  <p class="line"><span data-t="total"></span><b id="today">–</b></p>
   <p data-t="privacy"></p>
   <div class="row"><button class="ghost" id="forget" data-t="forget"></button><button class="solid" data-close data-t="close"></button></div>
 </dialog>
 <audio id="voice" autoplay playsinline></audio>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=120453a2"></script>
 </body>
 </html>

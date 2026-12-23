@@ -18,7 +18,6 @@ export function liveCost(u = {}) {
   const full = sum(u.cached_tokens_by_modality, u.total_cached_tokens, 0, 'video');
   return (Math.max(0, sum(u.input_tokens_by_modality, u.total_input_tokens, 0, 'video') - full) + cached + sum(u.output_tokens_by_modality, u.total_output_tokens, 2, 'audio') + (u.total_thought_tokens ?? 0) * 4.5) / 1e6;
 }
-export const BUDGET = 5; // 每次加的额度，也是起始额度
 const read = (store, k) => { try { return store.getItem(k); } catch { return null; } };
 const write = (store, k, v) => { try { v === null ? store.removeItem(k) : store.setItem(k, v); } catch { /* 无痕模式可能存不了 */ } };
 
@@ -41,8 +40,6 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
     s.usd += usd; s.seconds += seconds;
     write(store, 'gamemate.stats', JSON.stringify(stats));
   };
-  let limit = Number(read(store, 'gamemate.limit')) || BUDGET;
-  const secondsLeft = () => Math.max(0, Math.floor((limit - spent) / MODELS[model].rate));
 
   async function post(url, body, signal) {
     let r;
@@ -66,18 +63,13 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
       return Boolean(found);
     },
     forgetKey() { key = ''; write(store, 'gamepal.key', null); },
-    secondsLeft,
     get spent() { return spent; },
-    get limit() { return limit; },
-    /** 玩家自己点了加额度 */
-    raise() { limit = Math.max(limit, spent) + BUDGET; write(store, 'gamemate.limit', String(limit)); },
     get model() { return model; },
     set model(m) { if (MODELS[m] && !live) { model = m; write(store, 'gamemate.model', m); } },
     get stats() { return stats; },
     begin() { started = spent; },
     get thisGame() { return spent - started; },
     async start({ zh, history = [], resume = false, notes = '' }) {
-      if (secondsLeft() < 30) throw new Fail('budget');
       const lines = history.slice(-20).map((l) => `${l.role === 'user' ? 'User' : 'You'}: ${l.text.slice(0, 300)}`);
       const body = {
         model: MODELS[model].id, store: false, system_instruction: prompt(zh, MODELS[model].id), tools: TOOLS,
@@ -92,14 +84,13 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
       for (option of options) {
         try { made = await post('interactions', { ...body, generation_config: { ...config, ...option } }); break; } catch (e) { if (e.status !== 400 || option === options.at(-1)) throw e; }
       }
-      const expire = new Date(now() + Math.min(secondsLeft() + 60, 36_000) * 1000).toISOString();
+      const expire = new Date(now() + 36_000_000).toISOString();
       const { auth_token: token } = await post(`interactions/${made.id}/auth_tokens`, { expire_time: expire });
       live = { id: made.id, last: now(), tokens: 0, looks: 0, base: 0, told: 0, paid: 0 };
       return { id: made.id, token, proactive: Boolean(option.proactivity_config) };
     },
     /** 让文字模型看图、查资料，返回纯文字 */
     async ask(body, ms) {
-      if (secondsLeft() <= 0) throw new Fail('budget');
       const o = await post('interactions', { store: false, ...body }, AbortSignal.timeout(ms));
       const n = (k) => o.usage?.[k] ?? 0;
       const cached = n('total_cached_tokens');
@@ -109,7 +100,7 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
     },
     /** 通话中定时调用，边打边记账 */
     tick(id, usage) {
-      if (live?.id !== id) return secondsLeft();
+      if (live?.id !== id) return;
       if (model === 'live1') { // 以上报的用量为准；还没上报时，至少按听和看的底价算
         const s = (now() - live.last) / 1000;
         live.last = now();
@@ -118,14 +109,13 @@ export function google({ store, now = Date.now, fetcher = (...a) => fetch(...a),
         const due = Math.max(live.told, live.base);
         add(due - live.paid, s);
         live.paid = due;
-        return secondsLeft();
+        return;
       }
       const n = (k) => (Number.isFinite(usage?.[k]) && usage[k] > 0 ? usage[k] : 0);
       const tokens = Math.max(live.tokens, (n('total_input_tokens') * 1.5 + (n('total_output_tokens') + n('total_thought_tokens')) * 7.5) / 1e6);
       const s = (now() - live.last) / 1000;
       add(s * MODELS.duplex.rate + tokens - live.tokens, s);
       live.last = now(); live.tokens = tokens;
-      return secondsLeft();
     },
     looked(id) { if (live?.id === id) live.looks++; },
     used(id, usage) { if (live?.id === id && model === 'live1') live.told += liveCost(usage); },

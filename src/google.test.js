@@ -22,11 +22,11 @@ test('voice fallback and refusals', async () => {
   const v = setup((n) => (n === 1 ? [400, { error: { message: 'voice' } }] : null)); await v.make().start({ zh: true, history: [] }); assert.equal(v.calls[1].body.generation_config.speech_config, undefined);
   for (const [s, msg, want] of [[429, 'x', 'quota'], [400, 'API key not valid', 'key'], [400, 'User location is not supported', 'region'], [403, 'x', 'google']]) await assert.rejects(setup(() => [s, { error: { message: msg } }]).make().start({ history: [] }), { message: want });
 });
-test('budget adds up across reloads and blocks', async () => {
+test('spending adds up across reloads and never blocks', async () => {
   const { clock, calls, make } = setup(); const a = make(); const { id } = await a.start({ history: [] });
-  clock.t += 600_000; assert.ok(Math.abs(a.tick(id, { total_output_tokens: 10_000 }) - (5 - 1.05 - 0.075) / 0.00175) < 2);
-  assert.equal(a.tick(id, { total_output_tokens: 10_000 }), a.secondsLeft()); assert.equal(make().secondsLeft(), a.secondsLeft());
-  clock.t += 3600_000; a.end(id); const n = calls.length; await assert.rejects(make().start({ history: [] }), { message: 'budget' }); assert.equal(calls.length, n);
+  clock.t += 600_000; a.tick(id, { total_output_tokens: 10_000 }); assert.ok(Math.abs(a.spent - 1.125) < 1e-6);
+  a.tick(id, { total_output_tokens: 10_000 }); assert.ok(Math.abs(a.spent - 1.125) < 1e-6); assert.equal(make().spent, a.spent);
+  clock.t += 3600_000; a.end(id); assert.ok(a.spent > 5); const n = calls.length; await make().start({ history: [] }); assert.ok(calls.length > n);
 });
 test('live 1: proactive settings with fallback, and billing by reported use', async () => {
   const f = setup((n) => (n < 3 ? [400, { error: { message: 'bad' } }] : null)); const a = f.make(); a.model = 'live1';
@@ -36,9 +36,4 @@ test('live 1: proactive settings with fallback, and billing by reported use', as
   a.used(id, { total_input_tokens: 40_000, total_cached_tokens: 30_000, input_tokens_by_modality: [{ modality: 'video', tokens: 40_000 }], cached_tokens_by_modality: [{ modality: 'video', tokens: 30_000 }], total_output_tokens: 1000, output_tokens_by_modality: [{ modality: 'audio', tokens: 1000 }] });
   a.tick(id); assert.ok(Math.abs(a.thisGame - (0.01 + 0.0015 + 0.012)) < 1e-6, String(a.thisGame));
   a.model = 'duplex'; assert.equal(a.model, 'live1'); a.end(id); a.model = 'duplex'; assert.equal(f.make().model, 'duplex'); assert.equal(Math.round(a.stats.live1.seconds), 60);
-});
-test('the player can raise the limit, and it is remembered', async () => {
-  const { make, clock } = setup(); const a = make(); const { id } = await a.start({ history: [] }); clock.t += 3600_000; a.end(id);
-  assert.equal(a.secondsLeft(), 0); assert.equal(a.limit, 5); a.raise(); assert.ok(Math.abs(a.limit - a.spent - 5) < 1e-6);
-  assert.equal(make().limit, a.limit); await make().start({ history: [] });
 });
