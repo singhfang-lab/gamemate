@@ -119,7 +119,7 @@ async function beat(r) {
     showLeft(r);
     if (o.ended) { stop(t[o.ended] ?? t.dropped); if (o.ended === 'empty') plans(); return; }
     if (o.rest) { hint(t.rest, 20_000); r.link.tell('(They have been playing for two hours straight. Tell them so in one short friendly line and suggest a stretch. Do not push.)'); }
-    if (o.left < 330 && !r.warned) { r.warned = true; hint(t.low(Math.ceil(o.left / 60)), 12_000); }
+    if (o.left < 100 && !r.warned) { r.warned = true; hint(t.low(Math.ceil(o.left / 60)), 12_000); }
   } catch (e) {
     r.outbox = [...done, ...r.outbox]; r.usage.unshift(...usage);
     if (run !== r) return;

@@ -23,7 +23,7 @@ export const config = {
 };
 
 // 价格全在这里。currency 用美元分；days 是买的时长多久内有效
-export const TRIAL = { seconds: 0.5 * H, days: 30 };
+export const TRIAL = { seconds: (Number(e.TRIAL_MINUTES) || 5) * 60, days: 30 }; // 免费试用送多久
 export const PRODUCTS = {
   pack5: { kind: 'pack', seconds: 5 * H, cents: 1299, days: 365 },
   pack15: { kind: 'pack', seconds: 15 * H, cents: 3299, days: 365 },

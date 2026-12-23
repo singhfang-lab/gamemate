@@ -17,7 +17,7 @@ const fake = http.createServer(async (q, r) => {
 });
 await new Promise((r) => fake.listen(0, r));
 const PORT = 18000 + Math.floor(Math.random() * 2000);
-Object.assign(process.env, { PORT: String(PORT), GEMINI_URL: `http://localhost:${fake.address().port}`, DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgres://gamemate:gamemate@localhost/gamemate_test', ADMINS: 'boss@example.com', APP_SECRET: 'test' });
+Object.assign(process.env, { PORT: String(PORT), GEMINI_URL: `http://localhost:${fake.address().port}`, DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgres://gamemate:gamemate@localhost/gamemate_test', ADMINS: 'boss@example.com', APP_SECRET: 'test', TRIAL_MINUTES: '30' });
 const { pool, q, one } = await import('../server/db.js');
 await q('drop schema public cascade'); await q('create schema public');
 const { PRODUCTS } = await import('../server/config.js');
