@@ -84,7 +84,10 @@ export async function open({ user, body }) {
   await limit(`play:${user.id}`, 30, 3600);
   const b = await balance(user.id);
   if (b.n < MIN) throw new Oops(402, 'empty');
-  if (!b.paid) { // 免费试用每天有总预算，被刷也不会失控
+  if (config.open) { // 公开内测：全站每天的 AI 花费有上限，到了就停
+    const { usd } = await one("select coalesce(sum(micros),0) / 1e6 usd from costs where at > now() - interval '1 day'");
+    if (Number(usd) > config.dayUsd) { console.error(JSON.stringify({ alert: 'daily budget used up', usd })); throw new Oops(503, 'trial_full'); }
+  } else if (!b.paid) { // 免费试用每天有总预算，被刷也不会失控
     const { usd } = await one(`with free as (select p.id from plays p where p.created_at > now() - interval '1 day' and not exists (select 1 from orders o where o.user_id = p.user_id and o.state = 'paid'))
       select coalesce((select sum(micros) from costs where play_id in (select id from free)),0) / 1e6 usd`);
     if (Number(usd) > config.freeUsdPerDay) { console.error(JSON.stringify({ alert: 'free trial budget used up', usd })); throw new Oops(503, 'trial_full'); }

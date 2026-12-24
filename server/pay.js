@@ -20,7 +20,7 @@ const mock = {
 const provider = { mock }[config.pay];
 if (!provider) throw new Error(`unknown PAY: ${config.pay}`);
 const testing = provider.name === 'mock';
-export const canPay = (user) => !testing || !config.prod || user.tester; // 模拟支付等于白送时长，正式环境只给测试账号
+export const canPay = (user) => !testing || !config.prod || config.open || user.tester; // 模拟支付等于白送时长，正式环境只给测试账号
 
 export const products = () => Object.entries(PRODUCTS).map(([id, p]) => ({ id, kind: p.kind, hours: p.seconds / 3600, cents: p.cents, currency: CURRENCY, days: p.days }));
 

@@ -312,10 +312,11 @@ let after = null;
 function signin(then = null) { after = then; $('mailForm').hidden = false; $('codeForm').hidden = true; $('code').value = ''; wrong($('mailForm'), ''); open('signin'); }
 const send = (box) => submit(box, async () => {
   const email = $('mail').value.trim();
-  await api('code', { email, lang });
+  const r = await api('code', { email, lang });
   $('codeNote').textContent = t.codeNote(email);
   $('mailForm').hidden = true; $('codeForm').hidden = false; wrong($('codeForm'), '');
   $('code').focus();
+  if (r.code) { $('code').value = r.code; $('codeForm').requestSubmit(); } // 公开内测：不用等邮件
 });
 $('mailForm').onsubmit = (e) => { e.preventDefault(); if (!$('adult').checked || !$('terms').checked) return wrong($('mailForm'), t.agree); send($('mailForm')); };
 $('again').onclick = () => send($('codeForm'));

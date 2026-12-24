@@ -27,7 +27,7 @@
 | APP_SECRET | 随机长串。换掉会让所有人重新登录，也会让“已领过试用”的记录失效 |
 | AI_API_KEY | API易 的 Key（语音、看画面、查攻略共用） |
 | RESEND_API_KEY、MAIL_FROM | 发登录码 |
-| TESTER_CODE | 6 位数字。只在没配邮件时有效：`TESTERS` 里的邮箱用它登录，其他人登不进来。内测用，接了邮件就删掉 |
+| （不配 RESEND_API_KEY） | 公开内测：任何邮箱直接登录，付款是模拟的，全站每天 AI 花费上限 `DAY_USD`（默认 5 美元） |
 | VOICES | 可选的声音，第一个是默认。默认 `Qiao,Angel,Tina,Momo` |
 | SUPPORT_EMAIL、ADMINS、TESTERS | 联系邮箱、后台账号、可用模拟付款的账号 |
 | FREE_USD_PER_DAY | 每天免费试用的总成本上限，默认 30 |
