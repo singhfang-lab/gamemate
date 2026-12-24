@@ -208,7 +208,8 @@ test('screen reading: a game counts after two looks, mission and card come back'
   ai.answer = { kind: 'game', found: true, answer: '7777', question: 'code?', source: 'x' };
   assert.equal((await call(`plays/${p.play}/ask`, { said: '密码多少' }, c)).answer, '7777');
   assert.match(ai.calls.findLast((x) => /game expert/.test(x.body.messages?.[0].content)).body.messages[1].content.at(-1).text, /chapter 3/);
-  assert.ok(await until(async () => (await one("select count(*)::int n from lines where role='look'")).n === 1));
+  assert.ok(await until(async () => (await one("select count(*)::int n from lines where role='look' and text like '%→%'")).n === 1));
+  assert.ok(await until(async () => (await q("select text from lines where play_id=$1 and role='look' and text like '👁%'", [p.play])).some((l) => /秒 · Grand Theft Auto VI · on_foot · 任务 Security Expert · Lucia in a bank/.test(l.text))), 'every look leaves a trace');
 });
 test('soonest-expiring time is used first', async () => {
   const c = await enter('first@example.com'), id = (await call('buy', { product: 'pack5' }, c)).url.split('=')[1]; await call(`orders/${id}/pretend`, { ok: true }, c);

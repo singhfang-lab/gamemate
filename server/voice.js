@@ -20,7 +20,7 @@ export function dial({ instructions, voice, onEvent, onClose }) {
   let up = false;
   const ready = new Promise((ok, no) => {
     const t = setTimeout(() => no(new Error('timeout')), 15_000), end = (f, v) => { clearTimeout(t); f(v); };
-    ws.on('open', () => ws.send(JSON.stringify({ type: 'session.update', session: { modalities: ['text', 'audio'], voice, instructions, input_audio_format: 'pcm', output_audio_format: 'pcm', input_audio_transcription: { model: 'qwen3-asr-flash-realtime' }, turn_detection: { type: 'semantic_vad' } } })));
+    ws.on('open', () => ws.send(JSON.stringify({ type: 'session.update', session: { modalities: ['text', 'audio'], voice, instructions, input_audio_format: 'pcm', output_audio_format: 'pcm', input_audio_transcription: { model: 'qwen3-asr-flash-realtime' }, turn_detection: config.pauseMs ? { type: 'server_vad', threshold: 0.5, silence_duration_ms: config.pauseMs } : { type: 'semantic_vad' } } })));
     ws.on('message', (raw) => {
       const m = parse(raw);
       if (!m) return;
@@ -46,7 +46,7 @@ async function attach(client, user, play, voice) {
   const S = { id: play.id, client, know: [], responding: false, at: 0, pending: null, said: '', open: false, spoke: Date.now(), since: Date.now(), tells: 0, tries: 0, over: false };
   live.set(S.id, S);
   const tell = (o) => { if (client.readyState === 1) client.send(JSON.stringify(o)); };
-  const line = (role, text) => q('insert into lines (user_id, play_id, role, text) values ($1,$2,$3,$4)', [user.id, S.id, role, text.replaceAll('\0', '').trim().slice(0, 1000)]).catch((e) => console.error('line', e.message));
+  const line = (role, text) => q('insert into lines (user_id, play_id, role, text, kept) values ($1,$2,$3,$4,$5)', [user.id, S.id, role, text.replaceAll('\0', '').trim().slice(0, 1000), role === 'look']).catch((e) => console.error('line', e.message));
   const say = (text, loud) => { S.up.send(item(text)); if (loud) { S.up.send({ type: 'response.create' }); S.responding = true; S.at = Date.now(); } };
   const keep = () => { if (S.said.trim()) line('ai', S.said); S.said = ''; };
   S.end = (reason) => {
@@ -61,7 +61,11 @@ async function attach(client, user, play, voice) {
   const onEvent = (m) => {
     switch (m.type) {
       case 'response.created': S.responding = true; S.at = Date.now(); S.open = false; keep(); break;
-      case 'response.audio.delta': if (m.delta && client.readyState === 1) client.send(Buffer.from(m.delta, 'base64')); break;
+      case 'response.audio.delta':
+        if (S.stopAt) { line('look', `🗣 说完后 ${((Date.now() - S.stopAt) / 1000).toFixed(1)} 秒她开口`); S.stopAt = 0; }
+        if (m.delta && client.readyState === 1) client.send(Buffer.from(m.delta, 'base64'));
+        break;
+      case 'input_audio_buffer.speech_stopped': S.stopAt = Date.now(); S.heard = false; break; // 这一句收走了：下一张画面要等新的声音
       case 'response.audio_transcript.delta': if (m.delta) { tell({ type: 'say', who: 'ai', text: m.delta, fresh: !S.open }); S.open = true; S.said += m.delta; } break;
       case 'response.done':
         S.responding = false; S.spoke = Date.now();
@@ -76,7 +80,9 @@ async function attach(client, user, play, voice) {
       }
       // 他开口了：她立刻停。被打断的那句，对方不一定再发“说完了”
       case 'input_audio_buffer.speech_started': S.spoke = Date.now(); S.responding = false; keep(); tell({ type: 'stop' }); break;
-      case 'error': console.warn(JSON.stringify({ voice: 'error', detail: String(m.error?.message ?? '').slice(0, 200) })); S.responding = false; break;
+      case 'error':
+        if (/image before/i.test(m.error?.message ?? '')) break; // 画面早到了一步，丢一张不要紧
+        console.warn(JSON.stringify({ voice: 'error', detail: String(m.error?.message ?? '').slice(0, 200) })); S.responding = false; break;
     }
   };
   const connect = async (resume) => {
@@ -168,7 +174,7 @@ export async function selftest() {
   let cur = null;
   const up = dial({ instructions: prompt(true), voice: config.voices[0], onClose: (code) => errors.push(`closed ${code}`), onEvent: (m) => {
     seen[m.type] = (seen[m.type] ?? 0) + 1;
-    if (m.type === 'error') errors.push(String(m.error?.message ?? '').slice(0, 200));
+    if (m.type === 'error' && !/image before/i.test(m.error?.message ?? '')) errors.push(String(m.error?.message ?? '').slice(0, 200));
     if (!cur) return;
     if (m.type === 'response.audio.delta') { cur.first_audio_ms ??= Date.now() - cur.t; cur.audio_bytes += Buffer.from(m.delta ?? '', 'base64').length; }
     if (m.type === 'response.audio_transcript.delta') cur.said += m.delta ?? '';
@@ -191,14 +197,14 @@ export async function selftest() {
       const pcm = fs.readFileSync(new URL('./selftest.pcm', import.meta.url)), quiet = Buffer.alloc(3200);
       for (let i = 0; i < pcm.length; i += 3200) { up.send({ type: 'input_audio_buffer.append', audio: pcm.subarray(i, i + 3200).toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
       cur.t = Date.now(); // 从他说完开始算她多久接话
-      for (let i = 0; i < 25 && !cur.first_audio_ms; i++) { up.send({ type: 'input_audio_buffer.append', audio: quiet.toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
+      for (let i = 0; i < 40 && !cur.first_audio_ms; i++) { up.send({ type: 'input_audio_buffer.append', audio: quiet.toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
     });
     await step('asked about the screen, with live frames', async () => {
       const pcm = fs.readFileSync(new URL('./selftest-look.pcm', import.meta.url)), jpg = fs.readFileSync(new URL('./selftest.jpg', import.meta.url)).toString('base64'), quiet = Buffer.alloc(3200);
-      for (let i = 0, k = 0; i < pcm.length; i += 3200, k++) { if (k % 5 === 0) up.send({ type: 'input_image_buffer.append', image: jpg }); up.send({ type: 'input_audio_buffer.append', audio: pcm.subarray(i, i + 3200).toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
+      for (let i = 0, k = 0; i < pcm.length; i += 3200, k++) { up.send({ type: 'input_audio_buffer.append', audio: pcm.subarray(i, i + 3200).toString('base64') }); if (k % 10 === 5) up.send({ type: 'input_image_buffer.append', image: jpg }); await new Promise((r) => setTimeout(r, 100)); }
       cur.t = Date.now();
-      for (let i = 0; i < 25 && !cur.first_audio_ms; i++) { if (i % 5 === 0) up.send({ type: 'input_image_buffer.append', image: jpg }); up.send({ type: 'input_audio_buffer.append', audio: quiet.toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
+      for (let i = 0; i < 40 && !cur.first_audio_ms; i++) { up.send({ type: 'input_audio_buffer.append', audio: quiet.toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
     });
-    return { ok: !errors.length && steps.every((s) => s.audio_bytes > 0), model: config.models.live, voice: config.voices[0], ready_ms, steps, seen, errors };
+    return { ok: !errors.length && steps.every((s) => s.audio_bytes > 0), model: config.models.live, voice: config.voices[0], pause_ms: config.pauseMs, ready_ms, steps, seen, errors };
   } catch (e) { return { ok: false, error: e.message, seen, errors, steps }; } finally { up.close(); }
 }

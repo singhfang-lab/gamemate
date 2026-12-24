@@ -123,7 +123,9 @@ export async function see({ user, params, body }) {
   await limit(`see:${p.id}`, 30, 60);
   const order = m.order = (m.order ?? 0) + 1;
   let s;
+  const t0 = Date.now();
   try { s = await brain.see(pic, p.id); } catch (e) { console.warn('eyes', e.message, e.detail ?? ''); return { seen: false }; }
+  q("insert into lines (user_id, play_id, role, text, kept) values ($1,$2,'look',$3,true)", [user.id, p.id, `👁 ${((Date.now() - t0) / 1000).toFixed(1)} 秒 · ${s.game || '没认出游戏'} · ${s.mode || '?'}${s.event && s.event !== 'none' ? ` · ${s.event}` : ''}${s.mission ? ` · 任务 ${s.mission}` : ''} · ${s.scene || ''}`.slice(0, 400)]).catch(() => {});
   if (order < (m.done ?? 0)) return { seen: false }; // 比它晚拍的已经看完了
   m.done = order;
   const out = { seen: true, event: s.event || undefined, wow: s.wow, scene: s.scene, feat: s.feat || undefined, visible: s.mode !== 'not_visible' };

@@ -13,6 +13,8 @@ export const config = {
   ai: e.AI_URL || 'https://api.apiyi.com/v1',
   voiceUrl: e.VOICE_URL || 'wss://api.apiyi.com/v1/realtime',
   voices: (e.VOICES || 'Qiao,Angel,Tina,Momo').split(',').map((s) => s.trim()).filter(Boolean), // 第一个是默认声音
+  // 怎么判断他说完了：停顿这么多毫秒就接话。0 是交给模型按语义判断（更稳但更慢）
+  pauseMs: Number(e.VOICE_PAUSE_MS ?? 500),
   sight: e.LIVE_SIGHT !== '0',                                // 画面直接给语音模型看（她自己看得见）
   swapMinutes: Number(e.VOICE_SWAP_MINUTES ?? 10),            // 聊这么久就悄悄换一条新线，免得上文越积越贵；0 是不换
   mailKey: e.RESEND_API_KEY || '', mailFrom: e.MAIL_FROM || '', // 没配邮件时，只有内测名单能登录
