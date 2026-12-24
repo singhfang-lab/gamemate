@@ -196,6 +196,14 @@ test('the voice model dropping out is repaired without the phone noticing, with 
   assert.equal((await dial(p.play, c, { query: '?voice=Angel' })).got.some((m) => m.type === 'ready'), true);
   assert.equal(ai.lines.at(-1).session.voice, 'Angel'); assert.ok(await until(() => p.line.closed), 'the older phone connection gives way');
 });
+test('lab: a scripted session runs against the voice model without a phone, testers only', async () => {
+  const boss = await enter('boss@example.com'), other = await enter('nolab@example.com');
+  assert.equal((await call('admin/lab', { steps: [] }, other)).status, 404);
+  const { id } = await call('admin/lab', { model: 'other-model', session: { turn_detection: null }, steps: [{ text: 'KNOW: x', respond: false, wait: 50 }, { text: '(Greet them.)' }, { audio: Buffer.alloc(6400).toString('base64'), fps: 5, tail: 200, wait: 3000 }] }, boss);
+  let r; assert.ok(await until(async () => (r = await call(`admin/lab/${id}`, undefined, boss)).done), 'finishes');
+  assert.equal(r.errors.length, 0, JSON.stringify(r.errors)); assert.equal(r.steps.length, 3); assert.equal(r.steps[1].said, '好呀～'); assert.equal(r.steps[2].said, '好呀～'); assert.ok(r.steps[2].frames >= 1 && r.steps[2].first_audio_ms >= 0);
+  const up = ai.lines.at(-1); assert.match(up.url, /model=other-model/); assert.equal(up.session.turn_detection, null); assert.ok(up.got.some((m) => m.type === 'input_audio_buffer.commit'));
+});
 test('screen reading: a game counts after two looks, mission and card come back', async () => {
   const c = await enter('see@example.com'), p = await join(c);
   ai.see = { game: 'Grand Theft Auto VI', mode: 'on_foot', event: 'none', stars: 0, star_look: '', text: 'Security Expert', mission: 'Security Expert', place: '', wow: 0, scene: 'Lucia in a bank' };

@@ -14,13 +14,16 @@ const parse = (raw) => { try { return JSON.parse(raw.toString()); } catch { retu
 const PRICE = { text: 0.45, audio: 3.71, out: 14.71 }; // 每百万 token 的美元价（qwen3.5-omni-flash-realtime）
 const item = (text) => ({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
 
+/** 产品里给语音模型的设置。实验台也用这一份，测的就是线上的样子 */
+export const session = (instructions, voice) => ({ modalities: ['text', 'audio'], voice, instructions, input_audio_format: 'pcm', output_audio_format: 'pcm', input_audio_transcription: { model: 'qwen3-asr-flash-realtime' }, turn_detection: config.pauseMs ? { type: 'server_vad', threshold: 0.5, silence_duration_ms: config.pauseMs } : { type: 'semantic_vad' } });
+
 /** 拨通语音模型。ready 在对方确认设置后完成 */
 export function dial({ instructions, voice, onEvent, onClose }) {
   const ws = new WebSocket(`${config.voiceUrl}?model=${encodeURIComponent(config.models.live)}`, { headers: { authorization: `Bearer ${config.aiKey}` }, handshakeTimeout: 10_000 });
   let up = false;
   const ready = new Promise((ok, no) => {
     const t = setTimeout(() => no(new Error('timeout')), 15_000), end = (f, v) => { clearTimeout(t); f(v); };
-    ws.on('open', () => ws.send(JSON.stringify({ type: 'session.update', session: { modalities: ['text', 'audio'], voice, instructions, input_audio_format: 'pcm', output_audio_format: 'pcm', input_audio_transcription: { model: 'qwen3-asr-flash-realtime' }, turn_detection: config.pauseMs ? { type: 'server_vad', threshold: 0.5, silence_duration_ms: config.pauseMs } : { type: 'semantic_vad' } } })));
+    ws.on('open', () => ws.send(JSON.stringify({ type: 'session.update', session: session(instructions, voice) })));
     ws.on('message', (raw) => {
       const m = parse(raw);
       if (!m) return;

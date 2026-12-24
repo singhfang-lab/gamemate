@@ -7,6 +7,7 @@ import * as plays from './plays.js';
 import * as pay from './pay.js';
 import * as account from './account.js';
 import * as voice from './voice.js';
+import * as lab from './lab.js';
 
 const open = (f) => Object.assign((c) => f(c), { open: true, max: f.max });
 export const routes = {
@@ -17,6 +18,7 @@ export const routes = {
   'POST /api/plays': plays.open, 'POST /api/plays/:id/see': plays.see, 'POST /api/plays/:id/ask': plays.askGuide, 'POST /api/plays/:id/know': plays.know,
   'POST /api/plays/:id/end': plays.close,
   'POST /api/buy': pay.buy, 'GET /api/orders/:id': pay.order, 'POST /api/orders/:id/pretend': pay.pretend, 'POST /api/sub': pay.cancel, 'POST /api/hook': pay.hook,
+  'POST /api/admin/lab': lab.start, 'GET /api/admin/lab/:id': lab.result,
   'GET /api/admin': account.admin, 'GET /api/admin/voicetest': async ({ user }) => (user.admin || user.tester ? voice.selftest() : { error: 'not_found' }),
 };
 
