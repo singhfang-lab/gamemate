@@ -73,6 +73,7 @@ async function start() {
     r.eyes = new Eyes($('video'));
     r.look = setInterval(() => watch(r), 500);
     r.mind = setInterval(() => idle(r), 5000);
+    r.sight = setInterval(() => { const f = document.body.dataset.state === 'live' && shot($('video'), 640, 0.5, r.frame ??= document.createElement('canvas')); if (f) r.link.frame(f); }, 1000); // 她自己每秒看一眼
     keepAwake();
   } catch (e) {
     console.warn('start', e.message);
@@ -184,7 +185,7 @@ function stop(message = '') {
   run = null;
   if (r) {
     r.link?.close();
-    for (const x of [r.look, r.mind]) clearInterval(x);
+    for (const x of [r.look, r.mind, r.sight]) clearInterval(x);
     clearTimeout(r.due);
     cancelAnimationFrame(r.raf);
     r.media?.getTracks().forEach((x) => x.stop());

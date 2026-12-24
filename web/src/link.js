@@ -44,6 +44,8 @@ export class Link {
   /** 你开口了：她马上停 */
   hush() { for (const s of this.playing) { try { s.stop(); } catch { /* 已经播完 */ } } this.playing.clear(); this.next = 0; }
 
+  /** 给她看一眼现在的画面 */
+  frame(jpeg) { if (this.ws?.readyState === 1 && this.ws.bufferedAmount < 150_000) this.ws.send(JSON.stringify({ type: 'frame', jpeg })); }
   /** 递纸条。silent 是只让她知道，不用开口 */
   tell(text, silent = false) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ type: 'tell', text, silent })); }
   close() { this.over = true; this.hush(); this.ws?.close(); this.mic?.disconnect(); this.src?.disconnect(); }

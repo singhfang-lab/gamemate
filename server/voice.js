@@ -9,7 +9,7 @@ import { prompt } from './prompt.js';
 import * as plays from './plays.js';
 
 const live = new Map(); // 一局 → 这一局的通话
-const wss = new WebSocketServer({ noServer: true, maxPayload: 64_000 });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 400_000 });
 const parse = (raw) => { try { return JSON.parse(raw.toString()); } catch { return null; } };
 const PRICE = { text: 0.45, audio: 3.71, out: 14.71 }; // 每百万 token 的美元价（qwen3.5-omni-flash-realtime）
 const item = (text) => ({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
@@ -100,8 +100,10 @@ async function attach(client, user, play, voice) {
   client.on('error', () => S.end('gone'));
   client.on('message', (data, binary) => {
     if (S.over || !S.up) return;
-    if (binary) { if (data.length <= 16_000 && S.up.ws.bufferedAmount < 500_000) S.up.send({ type: 'input_audio_buffer.append', audio: data.toString('base64') }); return; }
+    if (binary) { if (data.length <= 16_000 && S.up.ws.bufferedAmount < 500_000) { S.heard = true; S.up.send({ type: 'input_audio_buffer.append', audio: data.toString('base64') }); } return; }
     const m = parse(data);
+    // 她的眼睛：画面直接给语音模型看，每秒最多两张。模型要求先有声音再有画面
+    if (m?.type === 'frame') { if (config.sight && S.heard && typeof m.jpeg === 'string' && m.jpeg.startsWith('/9j/') && m.jpeg.length <= 300_000 && Date.now() - (S.frameAt ?? 0) >= 450 && S.up.ws.bufferedAmount < 500_000) { S.frameAt = Date.now(); S.up.send({ type: 'input_image_buffer.append', image: m.jpeg }); } return; }
     if (m?.type !== 'tell' || typeof m.text !== 'string' || ++S.tells > 30) return;
     const text = m.text.replaceAll('\0', '').slice(0, 6000);
     if (!text.trim()) return;
@@ -190,6 +192,12 @@ export async function selftest() {
       for (let i = 0; i < pcm.length; i += 3200) { up.send({ type: 'input_audio_buffer.append', audio: pcm.subarray(i, i + 3200).toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
       cur.t = Date.now(); // 从他说完开始算她多久接话
       for (let i = 0; i < 25 && !cur.first_audio_ms; i++) { up.send({ type: 'input_audio_buffer.append', audio: quiet.toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
+    });
+    await step('asked about the screen, with live frames', async () => {
+      const pcm = fs.readFileSync(new URL('./selftest-look.pcm', import.meta.url)), jpg = fs.readFileSync(new URL('./selftest.jpg', import.meta.url)).toString('base64'), quiet = Buffer.alloc(3200);
+      for (let i = 0, k = 0; i < pcm.length; i += 3200, k++) { if (k % 5 === 0) up.send({ type: 'input_image_buffer.append', image: jpg }); up.send({ type: 'input_audio_buffer.append', audio: pcm.subarray(i, i + 3200).toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
+      cur.t = Date.now();
+      for (let i = 0; i < 25 && !cur.first_audio_ms; i++) { if (i % 5 === 0) up.send({ type: 'input_image_buffer.append', image: jpg }); up.send({ type: 'input_audio_buffer.append', audio: quiet.toString('base64') }); await new Promise((r) => setTimeout(r, 100)); }
     });
     return { ok: !errors.length && steps.every((s) => s.audio_bytes > 0), model: config.models.live, voice: config.voices[0], ready_ms, steps, seen, errors };
   } catch (e) { return { ok: false, error: e.message, seen, errors, steps }; } finally { up.close(); }

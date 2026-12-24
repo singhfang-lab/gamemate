@@ -164,11 +164,14 @@ test('the voice line: key stays on the server, sound and words flow both ways an
   const c = await enter('line@example.com'), p = await join(c), { up, line } = p;
   assert.equal(up.auth, 'Bearer sk-server-only'); assert.ok(!up.cookie && !JSON.stringify([p.play, p.left, line.got]).includes('sk-server-only'));
   assert.match(up.url, /model=qwen3\.5-omni-flash-realtime/); assert.equal(up.session.voice, 'Qiao'); assert.match(up.session.instructions, /GameMate/);
+  line.ws.send(JSON.stringify({ type: 'frame', jpeg: JPEG }));        // 还没有声音：画面先不送
   line.ws.send(Buffer.alloc(3200));                                  // 麦克风的声音
+  line.ws.send(JSON.stringify({ type: 'frame', jpeg: JPEG })); line.ws.send(JSON.stringify({ type: 'frame', jpeg: JPEG })); line.ws.send(JSON.stringify({ type: 'frame', jpeg: 'javascript:1' }));
   line.ws.send(JSON.stringify({ type: 'tell', text: 'KNOW: they are playing Grand Theft Auto VI.', silent: true }));
   line.ws.send(JSON.stringify({ type: 'tell', text: '(Greet them.)', silent: false }));
   assert.ok(await until(() => up.got.some((m) => m.type === 'input_audio_buffer.append' && m.audio.length > 4000) && line.audio === 480));
   assert.deepEqual(texts(up), ['KNOW: they are playing Grand Theft Auto VI.', '(Greet them.)']);
+  assert.deepEqual(up.got.filter((m) => m.type === 'input_image_buffer.append').map((m) => m.image), [JPEG], 'she sees the screen: one frame, after sound, rate limited');
   assert.equal(up.got.filter((m) => m.type === 'response.create').length, 1, 'only the loud note makes her speak');
   assert.deepEqual(line.got.filter((m) => m.type === 'say').map((m) => [m.who, m.text, m.fresh]), [['ai', '好呀', true], ['ai', '～', false]]);
   up.ws.send(JSON.stringify({ type: 'input_audio_buffer.speech_started' })); up.ws.send(JSON.stringify({ type: 'conversation.item.input_audio_transcription.completed', transcript: '怎么甩掉警察' }));
